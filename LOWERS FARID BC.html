@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zion Mídia Lower — Broadcast Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f4f4f6;
+    --accent: #f5b800;
+    --accent-grad: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%);
+    --text-main: #111827;
+    --text-sub: #4b5563;
+    --text-on-accent: #111827;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
+    --logo-size: 115px;
+    --font-main: 'Sharp Sans', 'Plus Jakarta Sans', 'Montserrat', 'Segoe UI', Arial, sans-serif;
+    --font-scale: 1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0b0d12;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= ECRÃ DE BLOQUEIO (CÓDIGO DE ACESSO) ================= */
+  #auth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: radial-gradient(circle at top, #181d2a 0%, #090b10 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #auth-screen.unlocked { display: none !important; }
+
+  .auth-card {
+    background: #141821;
+    border: 1px solid #2a3142;
+    border-radius: 16px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 390px;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+  }
+  .auth-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%);
+    color: #000;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+    margin-bottom: 14px;
+  }
+  .auth-card h1 { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .auth-card p { color: #9ca3af; font-size: 12.5px; margin-bottom: 20px; }
+  .auth-input {
+    width: 100%;
+    background: #0b0d12;
+    border: 1px solid #32394a;
+    color: #facc15;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 3px;
+    padding: 12px;
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  .auth-input:focus { border-color: #facc15; }
+  .auth-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%);
+    color: #000;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .auth-btn:hover { filter: brightness(1.08); }
+  .auth-error {
+    color: #f87171;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+
+  /* ================= MODOS DE LAYOUT ================= */
+  body.obs-clean { background: transparent !important; }
+  body.obs-clean #auth-screen,
+  body.obs-clean #zion-dock,
+  body.obs-clean #resizer,
+  body.obs-clean #stage-hud,
+  body.obs-clean #float-view-bar,
+  body.obs-clean #remote-modal,
+  body.obs-clean #pvw-monitor-box,
+  body.obs-clean .monitor-label { display: none !important; }
+  body.obs-clean #top-stage-area { background: transparent !important; padding: 0 !important; }
+  body.obs-clean #pgm-frame { border: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important; }
+
+  body.mode-screen-only #zion-dock,
+  body.mode-screen-only #resizer { display: none !important; }
+  body.mode-screen-only #top-stage-area { height: 100vh !important; flex: 1; }
+  body.mode-screen-only #float-view-bar { display: flex !important; }
+
+  body.mode-controls-only #top-stage-area,
+  body.mode-controls-only #resizer { display: none !important; }
+  body.mode-controls-only #zion-dock { height: 100vh !important; max-height: 100vh !important; flex: 1; }
+
+  #float-view-bar {
+    display: none; position: fixed; bottom: 14px; right: 16px; z-index: 10001; gap: 6px;
+    background: rgba(17, 20, 27, 0.92); border: 1px solid #374151; padding: 6px 10px;
+    border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  }
+
+  /* ================= 1. ÁREA SUPERIOR: DUAS TELAS (PVW + PGM) ================= */
+  #top-stage-area {
+    flex: 1; min-height: 180px; background: #0b0d12;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; padding: 40px 14px 10px; overflow: hidden;
+  }
+
+  #stage-hud {
+    position: absolute; top: 8px; left: 14px; right: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; z-index: 200;
+  }
+  .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .hud-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 800; background: rgba(79,70,229,0.2); color: #a5b4fc; border: 1px solid #4f46e5;
+  }
+  .hud-select {
+    background: #161a23; color: #e5e7eb; border: 1px solid #374151;
+    padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; outline: none; cursor: pointer;
+  }
+
+  #dual-monitors { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 100%; }
+  .monitor-box { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .monitor-label { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; padding: 2px 10px; border-radius: 4px; }
+  .lbl-pvw { background: rgba(2, 132, 199, 0.22); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.5); }
+  .lbl-pgm { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+  .stage-frame {
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    background-size: cover; background-position: center;
+    border: 2px solid #262c3a; border-radius: 8px; box-shadow: 0 12px 35px rgba(0,0,0,0.65);
+  }
+  #pvw-frame { border-color: #0284c7; }
+  #pgm-frame { border-color: #ef4444; }
+  .stage-frame.bg-transparent {
+    background-image: linear-gradient(45deg, #1f2430 25%, transparent 25%), linear-gradient(-45deg, #1f2430 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f2430 75%), linear-gradient(-45deg, transparent 75%, #1f2430 75%);
+    background-size: 24px 24px; background-position: 0 0, 0 12px, 12px -12px, -12px 0; background-color: #131720;
+  }
+  .stage-frame.bg-green { background: #00b140; }
+  .stage-frame.bg-blue  { background: #0047bb; }
+  .stage-frame.bg-black { background: #000000; }
+
+  .overlay-canvas {
+    width: 1920px; height: 1080px; position: absolute; top: 0; left: 0;
+    transform-origin: top left; pointer-events: none; font-family: var(--font-main);
+  }
+
+  /* ================= 10 TRANSIÇÕES DE ENTRADA E SAÍDA ================= */
+  .overlay-item, .footer-ticker {
+    position: absolute;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease;
+    opacity: 1;
+  }
+  .trans-cut .overlay-item, .trans-cut .footer-ticker { transition: none !important; }
+  .trans-bounce .overlay-item, .trans-bounce .footer-ticker { transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease; }
+
+  .trans-fade .hidden { opacity: 0 !important; }
+  .trans-slide-l .hidden { opacity: 0 !important; transform: translateX(-140px) !important; }
+  .trans-slide-r .hidden { opacity: 0 !important; transform: translateX(140px) !important; }
+  .trans-slide-b .hidden { opacity: 0 !important; transform: translateY(110px) !important; }
+  .trans-slide-t .hidden { opacity: 0 !important; transform: translateY(-110px) !important; }
+  .trans-zoom .hidden { opacity: 0 !important; transform: scale(0.65) !important; }
+  .trans-bounce .hidden { opacity: 0 !important; transform: scale(0.5) translateY(60px) !important; }
+  .trans-flip .hidden { opacity: 0 !important; transform: perspective(900px) rotateX(75deg) !important; }
+  .trans-blur .hidden { opacity: 0 !important; filter: blur(18px) !important; transform: scale(1.06) !important; }
+  .trans-cut .hidden { opacity: 0 !important; }
+
+  @keyframes animEnterFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes animEnterSlideL { from { opacity: 0; transform: translateX(-80px); } to { opacity: 1; } }
+  @keyframes animEnterSlideR { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; } }
+  @keyframes animEnterSlideB { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; } }
+  @keyframes animEnterSlideT { from { opacity: 0; transform: translateY(-60px); } to { opacity: 1; } }
+  @keyframes animEnterZoom { from { opacity: 0; transform: scale(0.75); } to { opacity: 1; } }
+  @keyframes animEnterBounce { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.04); } 100% { transform: scale(1); } }
+  @keyframes animEnterFlip { from { opacity: 0; transform: perspective(900px) rotateX(-60deg); } to { opacity: 1; } }
+  @keyframes animEnterBlur { from { opacity: 0; filter: blur(16px); } to { opacity: 1; filter: blur(0); } }
+
+  .trans-fade .enter-fx { animation: animEnterFade 0.45s ease; }
+  .trans-slide-l .enter-fx { animation: animEnterSlideL 0.45s cubic-bezier(0.22,1,0.36,1); }
+  .trans-slide-r .enter-fx { animation: animEnterSlideR 0.45s cubic-bezier(0.22,1,0.36,1); }
+  .trans-slide-b .enter-fx { animation: animEnterSlideB 0.45s cubic-bezier(0.22,1,0.36,1); }
+  .trans-slide-t .enter-fx { animation: animEnterSlideT 0.45s cubic-bezier(0.22,1,0.36,1); }
+  .trans-zoom .enter-fx { animation: animEnterZoom 0.45s cubic-bezier(0.22,1,0.36,1); }
+  .trans-bounce .enter-fx { animation: animEnterBounce 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  .trans-flip .enter-fx { animation: animEnterFlip 0.5s ease; }
+  .trans-blur .enter-fx { animation: animEnterBlur 0.45s ease; }
+
+  /* Posições */
+  .pos-tl { top: 50px; left: 65px; } .pos-tc { top: 50px; left: 50%; transform: translateX(-50%); } .pos-tr { top: 50px; right: 65px; }
+  .pos-ml { top: 44%; left: 65px; transform: translateY(-50%); } .pos-mr { top: 44%; right: 65px; transform: translateY(-50%); }
+  .pos-bl { bottom: 125px; left: 65px; } .pos-bc { bottom: 125px; left: 50%; transform: translateX(-50%); } .pos-br { bottom: 125px; right: 65px; }
+
+  /* Elementos Visuais */
+  .isolated-logo { z-index: 60; }
+  .isolated-logo img { width: var(--logo-size); height: auto; max-height: 320px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.35)); }
+
+  .highlight-box { display: flex; align-items: center; background: var(--bg-primary); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; z-index: 40; }
+  .highlight-tag { background: var(--accent-grad); color: var(--text-on-accent); font-weight: 800; font-size: calc(14px * var(--font-scale)); padding: 12px 16px; letter-spacing: 1.4px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .live-dot { width: 9px; height: 9px; background: #ef4444; border-radius: 50%; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(0.95);opacity:1} 50%{transform:scale(1.35);opacity:0.5} }
+  .highlight-text { color: var(--text-main); font-weight: 700; font-size: calc(16px * var(--font-scale)); padding: 12px 20px; }
+
+  .theme-banner { background: var(--bg-primary); border-radius: 10px; box-shadow: var(--shadow); display: flex; align-items: stretch; overflow: hidden; z-index: 40; }
+  .theme-banner-side { background: var(--accent-grad); color: var(--text-on-accent); padding: 10px 16px; font-size: calc(12px * var(--font-scale)); font-weight: 900; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; }
+  .theme-banner-body { padding: 10px 20px; display: flex; flex-direction: column; justify-content: center; }
+  .theme-banner-title { font-size: calc(17px * var(--font-scale)); font-weight: 800; color: var(--text-main); }
+  .theme-banner-verse { font-size: calc(13px * var(--font-scale)); font-weight: 600; color: var(--text-sub); }
+
+  .points-card { width: 480px; max-height: 680px; background: var(--bg-primary); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; border-top: 6px solid var(--accent); z-index: 35; }
+  .points-header { background: var(--bg-secondary); padding: 13px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+  .points-title { font-size: calc(16px * var(--font-scale)); font-weight: 800; color: var(--text-main); text-transform: uppercase; }
+  .points-badge { background: var(--accent-grad); color: var(--text-on-accent); font-size: calc(11px * var(--font-scale)); font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+  .points-list { padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .point-item { display: flex; align-items: flex-start; gap: 11px; font-size: calc(15.5px * var(--font-scale)); font-weight: 600; color: var(--text-main); line-height: 1.32; }
+  .point-num { background: var(--accent-grad); color: var(--text-on-accent); min-width: 28px; padding: 3px 7px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: calc(12.5px * var(--font-scale)); font-weight: 800; flex-shrink: 0; }
+
+  .qr-card { background: var(--bg-primary); border-radius: 12px; box-shadow: var(--shadow); display: flex; align-items: center; padding: 14px 18px; gap: 16px; border-left: 8px solid var(--accent); max-width: 580px; z-index: 35; }
+  .qr-img-box { width: 110px; height: 110px; background: #fff; border-radius: 8px; padding: 6px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
+  .qr-img-box img, .qr-img-box canvas { width: 100%; height: 100%; object-fit: contain; }
+  .qr-info { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .qr-badge { background: var(--accent-grad); color: var(--text-on-accent); font-size: calc(11px * var(--font-scale)); font-weight: 800; padding: 3px 8px; border-radius: 4px; align-self: flex-start; text-transform: uppercase; }
+  .qr-title { font-size: calc(17px * var(--font-scale)); font-weight: 800; color: var(--text-main); }
+  .pay-list { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+  .pay-row { display: flex; align-items: center; gap: 7px; font-size: calc(13.5px * var(--font-scale)); font-weight: 700; color: var(--text-main); }
+  .pay-tag { font-size: calc(10px * var(--font-scale)); font-weight: 900; padding: 2px 6px; border-radius: 4px; color: #fff; text-transform: uppercase; min-width: 56px; text-align: center; }
+  .tag-mpesa { background: #e11d48; } .tag-emola { background: #ea580c; } .tag-bim { background: #be123c; } .tag-pix { background: #0d9488; }
+  .pay-holder { margin-top: 4px; padding: 5px 9px; background: var(--bg-secondary); border-left: 3px solid var(--accent); border-radius: 4px; font-size: calc(12.5px * var(--font-scale)); font-weight: 700; color: var(--text-sub); }
+
+  .lower-third { display: flex; align-items: stretch; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); z-index: 45; }
+  .lt-accent-bar { width: 14px; background: var(--accent-grad); }
+  .lt-content { background: var(--bg-primary); padding: 15px 32px 15px 22px; display: flex; flex-direction: column; justify-content: center; }
+  .lt-title { font-size: calc(30px * var(--font-scale)); font-weight: 800; color: var(--text-main); line-height: 1.15; }
+  .lt-subtitle-wrap { margin-top: 6px; display: flex; align-items: center; gap: 10px; }
+  .lt-badge { background: var(--accent-grad); color: var(--text-on-accent); font-size: calc(12px * var(--font-scale)); font-weight: 800; padding: 3px 10px; border-radius: 4px; text-transform: uppercase; }
+  .lt-subtitle { font-size: calc(17px * var(--font-scale)); font-weight: 600; color: var(--text-sub); }
+
+  .footer-ticker { height: 54px; background: var(--bg-primary); box-shadow: var(--shadow); display: flex; align-items: center; overflow: hidden; z-index: 50; }
+  .footer-ticker.mode-floating { bottom: 40px; left: 65px; right: 65px; border-radius: 10px; }
+  .footer-ticker.mode-full { bottom: 0; left: 0; right: 0; border-radius: 0; height: 56px; }
+  .ticker-label { background: var(--accent-grad); color: var(--text-on-accent); height: 100%; padding: 0 24px; display: flex; align-items: center; font-weight: 800; font-size: calc(15px * var(--font-scale)); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; z-index: 2; }
+  .ticker-track { flex: 1; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+  .ticker-text { display: inline-block; padding-left: 100%; font-size: calc(17px * var(--font-scale)); font-weight: 600; color: var(--text-main); animation: marquee 30s linear infinite; }
+  @keyframes marquee { 0%{transform:translate(0,0)} 100%{transform:translate(-100%,0)} }
+
+  /* ================= 2. DIVISÓRIA & PAINEL INFERIOR ================= */
+  #resizer { height: 8px; background: #1a1e28; border-top: 1px solid #2b3140; border-bottom: 1px solid #2b3140; cursor: row-resize; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  #resizer:hover { background: #262c3a; }
+  #resizer::after { content: ""; width: 48px; height: 3px; background: #4b5563; border-radius: 3px; }
+
+  #zion-dock { height: 50vh; min-height: 150px; background: #11141b; color: #f3f4f6; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0; }
+  .zion-topbar { background: #161a23; border-bottom: 1px solid #252a36; padding: 7px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .zion-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .zion-badge-pro { background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%); color: #000; font-weight: 900; font-size: 11px; padding: 4px 10px; border-radius: 5px; }
+
+  .btn-take { background: #10b981; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 11.5px; font-weight: 900; cursor: pointer; transition: all 0.2s; }
+  .btn-take.has-pending { background: #f59e0b; color: #000; box-shadow: 0 0 14px rgba(245,158,11,0.65); animation: takePulse 1.2s infinite; }
+  @keyframes takePulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+
+  .btn-view { background: #222733; color: #d1d5db; border: 1px solid #374151; padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .btn-view:hover, .btn-view.active { background: #374151; color: #facc15; border-color: #facc15; }
+  .btn-remote { background: #4f46e5; color: #fff; border: none; padding: 5px 11px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .btn-remote:hover { background: #4338ca; }
+  .btn-lock { background: #2c2026; color: #f87171; border: 1px solid #5c262d; padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .btn-lock:hover { background: #ef4444; color: #fff; }
+
+  .zion-obs-box { display: flex; align-items: center; background: #0b0d11; border: 1px solid #2c3240; border-radius: 7px; padding: 2px 5px 2px 8px; gap: 6px; }
+  .zion-obs-box input { background: transparent; border: none; color: #facc15; font-family: monospace; font-size: 11px; width: 135px; outline: none; }
+  .btn-mini { background: #2563eb; color: #fff; border: none; padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+  .zion-body { padding: 10px 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .zion-top-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; }
+  .zion-section-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: #161a23; border: 1px solid #252a36; border-radius: 8px; }
+  .zion-section-bar h3 { font-size: 11.5px; font-weight: 800; color: #facc15; text-transform: uppercase; }
+  .zion-add-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .zion-dynamic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 10px; }
+
+  .zion-card { background: #181c24; border: 1px solid #272c38; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .zion-card.is-live { border-color: rgba(16, 185, 129, 0.5); }
+  .zion-card-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #252a36; padding-bottom: 5px; gap: 6px; }
+  .zion-card-title { font-size: 11.5px; font-weight: 700; color: #f9fafb; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
+  .is-live .dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+  .sw-btn { background: #252a36; border: 1px solid #374151; color: #9ca3af; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .sw-btn.active { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399; }
+
+  .u-label { font-size: 10.5px; color: #9ca3af; font-weight: 600; display: block; margin-bottom: 2px; }
+  .u-input, .u-select { width: 100%; background: #0e1015; border: 1px solid #2b303e; color: #f3f4f6; padding: 5px 8px; border-radius: 6px; font-size: 11.5px; outline: none; }
+  .u-input:focus, .u-select:focus { border-color: #facc15; }
+
+  .pts-editor-list { max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
+  .pt-edit-row { display: flex; gap: 4px; align-items: center; }
+  .pt-num-input { width: 42px !important; text-align: center; font-weight: 800; color: #facc15 !important; padding: 5px 3px !important; }
+  .btn-del-item { background: #2c2026; color: #f87171; border: 1px solid #4c2329; border-radius: 5px; width: 24px; height: 24px; cursor: pointer; font-size: 10px; flex-shrink: 0; }
+  .btn-del-item:hover { background: #ef4444; color: #fff; }
+  .btn-add-item { background: #222631; color: #facc15; border: 1px dashed #4b5563; border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .btn-add-item:hover { border-color: #facc15; background: #2a2f3d; }
+  .u-upload { background: #222631; border: 1px dashed #4b5563; color: #e5e7eb; padding: 5px; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 600; cursor: pointer; display: block; }
+  .u-upload:hover { border-color: #facc15; color: #facc15; }
+
+  .shortcuts-bar { background: #0d1016; border-top: 1px solid #222733; padding: 5px 14px; font-size: 10.5px; color: #9ca3af; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .shortcuts-bar kbd { background: #1f2430; color: #facc15; padding: 1px 5px; border-radius: 4px; border: 1px solid #374151; font-family: monospace; font-weight: 700; }
+
+  /* ================= 3. MODAL CONTROLO REMOTO (SITE) ================= */
+  #remote-modal { display: none; position: fixed; inset: 0; background: rgba(5, 7, 10, 0.88); backdrop-filter: blur(8px); z-index: 10050; align-items: center; justify-content: center; padding: 16px; }
+  #remote-modal.open { display: flex; }
+  .remote-box { background: #161a23; border: 1px solid #2e3444; border-radius: 14px; padding: 22px; max-width: 440px; width: 100%; color: #f3f4f6; text-align: center; }
+  .remote-key-display { background: #0b0d11; border: 1px solid #facc15; color: #facc15; font-family: monospace; font-size: 20px; font-weight: 900; padding: 8px; border-radius: 8px; letter-spacing: 2px; margin: 10px 0; }
+  .remote-qr-img { width: 190px; height: 190px; background: #fff; padding: 8px; border-radius: 10px; margin: 10px auto; display: block; }
+</style>
+</head>
+<body>
+
+  <!-- ================= ECRÃ DE BLOQUEIO POR CÓDIGO ================= -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <span class="auth-badge">ZION MÍDIA LOWER</span>
+      <h1>🔒 Acesso Restrito</h1>
+      <p>Introduza o código de acesso para operar os gráficos da transmissão ao vivo.</p>
+      <input type="password" id="auth-code-input" class="auth-input" placeholder="••••••" onkeydown="if(event.key==='Enter') checkAccessCode()">
+      <button class="auth-btn" onclick="checkAccessCode()">🔓 ENTRAR NO ESTÚDIO</button>
+      <div id="auth-error-msg" class="auth-error"></div>
+    </div>
+  </div>
+
+  <!-- ================= 1. DUAS TELAS EM CIMA (PVW + PGM) ================= -->
+  <div id="top-stage-area">
+    <div id="stage-hud">
+      <div class="hud-group">
+        <span id="p2p-status" class="hud-pill">📡 Chave: <strong id="hud-key-val">...</strong></span>
+      </div>
+      <div class="hud-group">
+        <select id="select-stage-bg" class="hud-select" onchange="changeStageBg(this.value)">
+          <option value="default">Fundo: Estúdio Escuro</option>
+          <option value="bg-transparent">Fundo: Transparente</option>
+          <option value="bg-green">Fundo: Chroma Key Verde</option>
+          <option value="bg-blue">Fundo: Chroma Key Azul</option>
+          <option value="bg-black">Fundo: Preto Puro</option>
+        </select>
+        <label class="hud-select" style="display:inline-flex;align-items:center;gap:4px;">
+          🖼️ Foto Fundo
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadStageBg(event)">
+        </label>
+        <button class="btn-view" onclick="setLayoutMode('screen-only')">🖥️ Só Telas</button>
+        <button class="btn-view" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
+      </div>
+    </div>
+
+    <div id="dual-monitors">
+      <div class="monitor-box" id="pvw-monitor-box">
+        <span class="monitor-label lbl-pvw">👁️ PRÉ-VISUALIZAÇÃO (RASCUNHO)</span>
+        <div id="pvw-frame" class="stage-frame">
+          <div class="overlay-canvas trans-slide-l" id="pvw-canvas"></div>
+        </div>
+      </div>
+
+      <div class="monitor-box" id="pgm-monitor-box">
+        <span class="monitor-label lbl-pgm">🔴 PROGRAMA (NO AR — OBS)</span>
+        <div id="pgm-frame" class="stage-frame">
+          <div class="overlay-canvas trans-slide-l" id="pgm-canvas"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="float-view-bar">
+    <button class="btn-view" onclick="setLayoutMode('both')">◫ Telas + Botões</button>
+    <button class="btn-view" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
+  </div>
+
+  <!-- ================= 2. DIVISÓRIA ARRASTÁVEL ================= -->
+  <div id="resizer" title="Arraste para redimensionar as telas e os botões"></div>
+
+  <!-- ================= 3. OPÇÕES EM BAIXO ================= -->
+  <div id="zion-dock">
+    <div class="zion-topbar">
+      <div class="zion-brand">
+        <span class="zion-badge-pro">ZION MÍDIA LOWER</span>
+        <button id="btn-take-live" class="btn-take" onclick="pushToLive()">🚀 EXIBIR NA LIVE (F2)</button>
+        <select id="select-transition" class="hud-select" style="border-color:#facc15;color:#facc15;" onchange="markDraftDirty()">
+          <option value="trans-slide-l">✨ Transição: Deslizar Esquerda</option>
+          <option value="trans-slide-r">✨ Transição: Deslizar Direita</option>
+          <option value="trans-slide-b">✨ Transição: Subir de Baixo</option>
+          <option value="trans-slide-t">✨ Transição: Descer de Cima</option>
+          <option value="trans-fade">✨ Transição: Fade Suave</option>
+          <option value="trans-zoom">✨ Transição: Zoom Suave</option>
+          <option value="trans-bounce">✨ Transição: Elástico (Bounce)</option>
+          <option value="trans-flip">✨ Transição: Giro 3D (Flip)</option>
+          <option value="trans-blur">✨ Transição: Desfoque (Blur)</option>
+          <option value="trans-cut">⚡ Transição: Corte Seco</option>
+        </select>
+        <button class="btn-remote" onclick="toggleRemoteModal(true)">📱 Remoto / QR</button>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button id="vbtn-both" class="btn-view active" onclick="setLayoutMode('both')">◫ Ambas</button>
+        <button id="vbtn-screen" class="btn-view" onclick="setLayoutMode('screen-only')">🖥️ Só Telas</button>
+        <button id="vbtn-controls" class="btn-view" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
+        <div class="zion-obs-box">
+          <input id="obs-url-field" readonly>
+          <button class="btn-mini" onclick="copyObsUrl()">📋 OBS</button>
+        </div>
+        <button class="btn-lock" onclick="lockStudio()" title="Bloquear Painel">🔒 Sair</button>
+      </div>
+    </div>
+
+    <div class="zion-body">
+      <div class="zion-top-controls">
+        <div class="zion-card">
+          <div class="zion-card-head"><span class="zion-card-title">🎨 Paleta (30) & Presets (30)</span></div>
+          <select id="select-palette" class="u-select" onchange="markDraftDirty()"></select>
+          <select id="select-preset" class="u-select" onchange="applyPresetToDraft(this.value)"></select>
+          <div style="display:flex; gap:5px; margin-top:2px;">
+            <button class="btn-mini" style="flex:1;background:#10b981;" onclick="toggleAllDraftBlocks(true)">Tudo ON</button>
+            <button class="btn-mini" style="flex:1;background:#ef4444;" onclick="toggleAllDraftBlocks(false)">Tudo OFF</button>
+          </div>
+        </div>
+
+        <div class="zion-card">
+          <div class="zion-card-head">
+            <span class="zion-card-title">📢 Avisos (Rodapé Rolante)</span>
+            <button id="sw-footer" class="sw-btn active" onclick="toggleDraftSwitch(this)">ON</button>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <select id="in-ft-mode" class="u-select" style="flex:1.2;" onchange="markDraftDirty()">
+              <option value="mode-floating">Flutuante</option>
+              <option value="mode-full">Inteiro (Base)</option>
+            </select>
+            <input class="u-input" id="in-ft-label" value="AVISOS" style="flex:1;" placeholder="Etiqueta" oninput="markDraftDirty()">
+          </div>
+          <div id="avisos-editor-list" class="pts-editor-list"></div>
+          <button class="btn-add-item" onclick="addAvisoRow('')">+ Adicionar Aviso</button>
+        </div>
+
+        <div class="zion-card">
+          <div class="zion-card-head"><span class="zion-card-title">🔤 Fontes (<span id="font-count">180+</span>) & Tamanho</span></div>
+          <input class="u-input" id="font-search" placeholder="🔍 Pesquisar fonte (Sharp, Poppins)..." oninput="filterFonts(this.value)">
+          <select id="select-font" class="u-select" onchange="onDraftFontChange(this.value)"></select>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="u-label" style="margin:0; white-space:nowrap;">Letra: <strong style="color:#facc15;"><span id="font-scale-val">100</span>%</strong></span>
+            <input type="range" id="in-font-scale" min="70" max="150" value="100" oninput="document.getElementById('font-scale-val').textContent=this.value; markDraftDirty();" style="flex:1;">
+          </div>
+        </div>
+
+        <div id="card-logo" class="zion-card">
+          <div class="zion-card-head">
+            <span class="zion-card-title"><span class="dot"></span> Logótipo Isolado</span>
+            <button id="sw-logo" class="sw-btn" onclick="toggleDraftSwitch(this, 'card-logo')">OFF</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <label class="u-upload" style="flex:1;">
+              📂 Subir Logo
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadLogoDraft(event)">
+            </label>
+            <select id="pos-logo" class="u-select" style="width:110px;" onchange="markDraftDirty()"></select>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="u-label" style="margin:0; white-space:nowrap;">Tam: <strong style="color:#facc15;"><span id="logo-size-val">115</span>px</strong></span>
+            <input type="range" id="in-logo-size" min="40" max="320" value="115" oninput="document.getElementById('logo-size-val').textContent=this.value; markDraftDirty();" style="flex:1;">
+          </div>
+        </div>
+      </div>
+
+      <div class="zion-section-bar">
+        <h3>➕ Adicionar Blocos (Aparece na Pré-visualização — clique em EXIBIR para ir ao ar)</h3>
+        <div class="zion-add-btns">
+          <button class="btn-add-item" onclick="addBlock('tarja')">+ Tarja Principal</button>
+          <button class="btn-add-item" onclick="addBlock('points')">+ Bloco de Pontos</button>
+          <button class="btn-add-item" onclick="addBlock('payment')">+ Ofertas (M-Pesa/BIM/PIX)</button>
+          <button class="btn-add-item" onclick="addBlock('theme')">+ Tarja de Tema/Série</button>
+          <button class="btn-add-item" onclick="addBlock('highlight')">+ Destaque (Ao Vivo)</button>
+        </div>
+      </div>
+
+      <div id="blocks-editor-grid" class="zion-dynamic-grid"></div>
+    </div>
+
+    <div class="shortcuts-bar">
+      <span>⌨️ <strong>Atalhos:</strong></span>
+      <span><kbd>F2</kbd> / <kbd>Ctrl+Enter</kbd> Exibir na Live</span>
+      <span><kbd>Alt+1</kbd> Ambas</span>
+      <span><kbd>Alt+2</kbd> Só Telas</span>
+      <span><kbd>Alt+3</kbd> Só Botões</span>
+      <span><kbd>Alt+A</kbd> Tudo ON</span>
+      <span><kbd>Alt+Z</kbd> Tudo OFF</span>
+      <span><kbd>Alt+R</kbd> Remoto/QR</span>
+    </div>
+  </div>
+
+  <!-- ================= 4. MODAL CONTROLO REMOTO ================= -->
+  <div id="remote-modal" onclick="if(event.target===this) toggleRemoteModal(false)">
+    <div class="remote-box">
+      <h3 style="color:#facc15; font-size:16px; margin-bottom:4px;">📱 Controlar no Telemóvel ou Outro PC</h3>
+      <p style="font-size:12px; color:#9ca3af; line-height:1.45;">
+        Leia o QR Code com a câmara do telemóvel. O acesso pede o mesmo código de segurança antes de abrir o controlador.
+      </p>
+      <div class="remote-key-display" id="modal-key-display">...</div>
+      <img id="remote-qr-img" class="remote-qr-img" src="" alt="QR Controlo Remoto">
+
+      <div style="border-top:1px solid #2a3040; padding-top:10px; margin-top:10px; text-align:left;">
+        <label class="u-label" style="color:#e5e7eb;">🔗 Ou conectar este dispositivo a outro PC (Chave):</label>
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <input class="u-input" id="in-connect-key" placeholder="Ex: zion-4821">
+          <button class="btn-mini" style="background:#10b981; white-space:nowrap;" onclick="connectToHostByKey()">Conectar</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn-mini" style="flex:1;" onclick="copyRemoteLink()">📋 Copiar Link Remoto</button>
+        <button class="btn-mini" style="background:#ef4444;" onclick="toggleRemoteModal(false)">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ================= 🔐 CONFIGURAÇÃO DO CÓDIGO DE ACESSO ================= */
+  // MUDE AQUI O SEU CÓDIGO SECRETO (Ex: "ZION2026" ou "123456")
+  const ACCESS_CODE = "ZION2026";
+
+  function checkAccessCode() {
+    const input = document.getElementById('auth-code-input');
+    const err = document.getElementById('auth-error-msg');
+    if (input.value.trim().toUpperCase() === ACCESS_CODE.toUpperCase()) {
+      sessionStorage.setItem('zion_auth_ok', '1');
+      document.getElementById('auth-screen').classList.add('unlocked');
+      err.textContent = '';
+      setTimeout(resizeStages, 30);
+    } else {
+      err.textContent = '❌ Código incorreto. Tente novamente.';
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  function lockStudio() {
+    sessionStorage.removeItem('zion_auth_ok');
+    document.getElementById('auth-code-input').value = '';
+    document.getElementById('auth-screen').classList.remove('unlocked');
+  }
+
+  /* ================= 0. ESCALAMENTO DAS DUAS TELAS ================= */
+  let lastLiveState = null;
+
+  function resizeStages() {
+    const area = document.getElementById('top-stage-area');
+    const isObs = document.body.classList.contains('obs-clean');
+
+    if (isObs) {
+      const pgmFrame = document.getElementById('pgm-frame');
+      const pgmCanvas = document.getElementById('pgm-canvas');
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      pgmFrame.style.width = Math.floor(1920 * scale) + 'px';
+      pgmFrame.style.height = Math.floor(1080 * scale) + 'px';
+      pgmCanvas.style.transform = `scale(${scale})`;
+      return;
+    }
+
+    const availW = Math.max(200, area.clientWidth - 44);
+    const availH = Math.max(120, area.clientHeight - 76);
+    const eachW = (availW - 14) / 2;
+    const scale = Math.min(eachW / 1920, availH / 1080);
+
+    ['pvw', 'pgm'].forEach(prefix => {
+      const f = document.getElementById(prefix + '-frame');
+      const c = document.getElementById(prefix + '-canvas');
+      f.style.width = Math.floor(1920 * scale) + 'px';
+      f.style.height = Math.floor(1080 * scale) + 'px';
+      c.style.transform = `scale(${scale})`;
+    });
+  }
+  window.addEventListener('resize', resizeStages);
+
+  function setLayoutMode(mode) {
+    document.body.classList.remove('mode-screen-only', 'mode-controls-only');
+    ['vbtn-both', 'vbtn-screen', 'vbtn-controls'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+    if (mode === 'screen-only') { document.body.classList.add('mode-screen-only'); document.getElementById('vbtn-screen')?.classList.add('active'); }
+    else if (mode === 'controls-only') { document.body.classList.add('mode-controls-only'); document.getElementById('vbtn-controls')?.classList.add('active'); }
+    else { document.getElementById('vbtn-both')?.classList.add('active'); }
+    setTimeout(resizeStages, 20);
+  }
+
+  function changeStageBg(val) {
+    ['pvw-frame', 'pgm-frame'].forEach(id => {
+      const f = document.getElementById(id);
+      f.classList.remove('bg-transparent', 'bg-green', 'bg-blue', 'bg-black');
+      f.style.backgroundImage = '';
+      if (val !== 'default') f.classList.add(val);
+    });
+  }
+
+  function uploadStageBg(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      ['pvw-frame', 'pgm-frame'].forEach(id => {
+        const f = document.getElementById(id);
+        f.classList.remove('bg-transparent', 'bg-green', 'bg-blue', 'bg-black');
+        f.style.backgroundImage = `url('${ev.target.result}')`;
+      });
+    };
+    r.readAsDataURL(file);
+  }
+
+  const resizer = document.getElementById('resizer');
+  const dock = document.getElementById('zion-dock');
+  let isDragging = false;
+  resizer.addEventListener('mousedown', () => { isDragging = true; document.body.style.cursor = 'row-resize'; });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const newH = window.innerHeight - e.clientY;
+    if (newH >= 150 && newH <= window.innerHeight - 160) { dock.style.height = newH + 'px'; resizeStages(); }
+  });
+  window.addEventListener('mouseup', () => { isDragging = false; document.body.style.cursor = ''; });
+
+  /* ================= 1. CONTROLO REMOTO P2P ================= */
+  let peer = null, hostConns = [], clientConn = null, myKey = '';
+
+  function initPeerSystem() {
+    const hash = window.location.hash;
+    const urlKey = hash.includes('=') ? hash.split('=')[1].trim() : null;
+
+    if (hash.toLowerCase().startsWith('#remote=') && urlKey) {
+      myKey = urlKey;
+      connectAsRemoteClient(urlKey);
+    } else if (hash.toLowerCase().startsWith('#obs=') && urlKey) {
+      myKey = urlKey;
+      connectAsObsReceiver(urlKey);
+    } else {
+      let savedKey = localStorage.getItem('zion_midia_control_key');
+      if (!savedKey) {
+        savedKey = 'zion-' + Math.floor(1000 + Math.random() * 9000);
+        localStorage.setItem('zion_midia_control_key', savedKey);
+      }
+      myKey = savedKey;
+      startAsHost(myKey);
+    }
+
+    document.getElementById('hud-key-val').textContent = myKey;
+    document.getElementById('modal-key-display').textContent = myKey;
+    const base = window.location.href.split('#')[0];
+    document.getElementById('obs-url-field').value = `${base}#obs=${myKey}`;
+    const remoteUrl = `${base}#remote=${myKey}`;
+    document.getElementById('remote-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(remoteUrl)}`;
+  }
+
+  function startAsHost(key) {
+    if (typeof Peer === 'undefined') return;
+    peer = new Peer('zml-host-' + key);
+    peer.on('open', () => { document.getElementById('p2p-status').innerHTML = `📡 Online • Chave: <strong>${key}</strong>`; });
+    peer.on('connection', conn => {
+      hostConns.push(conn);
+      conn.on('open', () => { if (lastLiveState) conn.send(lastLiveState); });
+      conn.on('data', state => {
+        lastLiveState = state;
+        renderIntoCanvas('pgm-canvas', state, true);
+        populateEditorFromState(state);
+        renderIntoCanvas('pvw-canvas', state, false);
+        localStorage.setItem('zion_midia_lower_web_state', JSON.stringify(state));
+        syncChannel.postMessage(state);
+        hostConns.forEach(c => { if (c !== conn && c.open) c.send(state); });
+        clearDraftDirty();
+      });
+    });
+  }
+
+  function connectAsObsReceiver(key) {
+    if (typeof Peer === 'undefined') return;
+    peer = new Peer();
+    peer.on('open', () => {
+      const conn = peer.connect('zml-host-' + key);
+      conn.on('data', state => renderIntoCanvas('pgm-canvas', state, true));
+    });
+  }
+
+  function connectAsRemoteClient(key) {
+    if (typeof Peer === 'undefined') return;
+    if (peer) peer.destroy();
+    peer = new Peer();
+    peer.on('open', () => {
+      clientConn = peer.connect('zml-host-' + key);
+      clientConn.on('open', () => { document.getElementById('p2p-status').innerHTML = `🔗 Conectado a: <strong>${key}</strong>`; });
+      clientConn.on('data', state => {
+        lastLiveState = state;
+        populateEditorFromState(state);
+        renderIntoCanvas('pvw-canvas', state, false);
+        renderIntoCanvas('pgm-canvas', state, true);
+        clearDraftDirty();
+      });
+    });
+  }
+
+  function connectToHostByKey() {
+    const k = document.getElementById('in-connect-key').value.trim();
+    if (!k) return alert('Digite a chave de controlo do PC principal.');
+    connectAsRemoteClient(k);
+    toggleRemoteModal(false);
+  }
+
+  function toggleRemoteModal(show) { document.getElementById('remote-modal').classList.toggle('open', show); }
+  function copyRemoteLink() {
+    const url = `${window.location.href.split('#')[0]}#remote=${myKey}`;
+    navigator.clipboard.writeText(url);
+    alert('Link remoto copiado!');
+  }
+
+  /* ================= 2. 180+ FONTES, 30 PALETAS E 30 PRESETS ================= */
+  const LOCAL_FONTS = [
+    { name: "⭐ Sharp Sans (Local + Fallback)", css: "'Sharp Sans', 'Plus Jakarta Sans', 'Outfit', sans-serif", gf: "Plus Jakarta Sans" },
+    { name: "⭐ Sharp Sans Display No1 (Local)", css: "'Sharp Sans Display No1', 'Sharp Sans', 'Outfit', sans-serif", gf: "Outfit" },
+    { name: "⭐ Sharp Grotesk (Local)", css: "'Sharp Grotesk', 'Space Grotesk', sans-serif", gf: "Space Grotesk" },
+    { name: "💻 Gotham (Local PC)", css: "'Gotham', 'Montserrat', sans-serif", gf: "Montserrat" },
+    { name: "💻 Proxima Nova (Local PC)", css: "'Proxima Nova', 'Inter', sans-serif", gf: "Inter" },
+    { name: "💻 Futura (Local PC)", css: "'Futura', 'Jost', sans-serif", gf: "Jost" },
+    { name: "💻 Helvetica Neue (Local PC)", css: "'Helvetica Neue', Helvetica, Arial, sans-serif", gf: null },
+    { name: "💻 Segoe UI (Nativa Windows)", css: "'Segoe UI', Arial, sans-serif", gf: null }
+  ];
+
+  const GOOGLE_FONTS_LIST = [
+    "Montserrat","Inter","Poppins","Plus Jakarta Sans","Outfit","Urbanist","DM Sans","Manrope","Sora","Space Grotesk",
+    "Jost","Raleway","Quicksand","Roboto","Open Sans","Lato","Work Sans","Nunito Sans","Rubik","Barlow",
+    "Mulish","Lexend","Oswald","Barlow Condensed","Bebas Neue","Anton","Kanit","Exo 2","Titillium Web","Syne",
+    "Albert Sans","Archivo","Archivo Black","Archivo Narrow","Asap","Assistant","Athiti","Balsamiq Sans","Be Vietnam Pro","Bitter",
+    "Bricolage Grotesk","Cabin","Cairo","Cantarell","Catamaran","Chakra Petch","Chivo","Cinzel","Comfortaa","Commissioner",
+    "Cormorant Garamond","Crimson Pro","Cuprum","Dosis","Encode Sans","Epilogue","Figtree","Fira Sans","Fira Sans Condensed","Fjalla One",
+    "Frank Ruhl Libre","Fredoka","Gabarito","Geologica","Gideon Roman","Golos Text","Gothic A1","Gruppo","Hanken Grotesk","Heebo",
+    "Hind","Hind Madurai","Hind Siliguri","IBM Plex Sans","IBM Plex Sans Condensed","Instrument Sans","Istok Web","Josefin Sans","Jura","K2D",
+    "Karla","Khand","Krub","Kumbh Sans","League Gothic","League Spartan","Libre Franklin","Lilita One","Lunasima","M PLUS 1p",
+    "M PLUS Rounded 1c","Mada","Marcellus","Maven Pro","Merriweather Sans","Michroma","Mitr","Mona Sans","Mukta","Nanum Gothic",
+    "Niramit","Nobile","Noto Sans","Noto Sans Display","Nunito","Onest","Orbitron","Overpass","Oxygen","PT Sans",
+    "PT Sans Narrow","Pathway Extreme","Pathway Gothic One","Paytone One","Philosopher","Play","Playfair Display","Poiret One","Pontano Sans","Pridi",
+    "Prompt","Public Sans","Quantico","Questrial","Rajdhani","Readex Pro","Red Hat Display","Red Hat Text","Righteous","Roboto Condensed",
+    "Roboto Flex","Roboto Mono","Ropa Sans","Rowdies","Russo One","Saira","Saira Condensed","Saira Extra Condensed","Sarabun","Schibsted Grotesk",
+    "Secular One","Sen","Signika","Signika Negative","Silkscreen","Six Caps","Sofia Sans","Sofia Sans Condensed","Source Sans 3","Spartan",
+    "Spline Sans","Staatliches","Syncopate","Tajawal","Taviraj","Teko","Tenor Sans","Tinos","Tomorrow","Trirong",
+    "Ubuntu","Ubuntu Condensed","Unbounded","Varela Round","Vollkorn","Yanone Kaffeesatz","Yantramanav","Yeseva One","Ysabeau","Zen Kaku Gothic New"
+  ];
+
+  const ALL_FONTS = [...LOCAL_FONTS, ...GOOGLE_FONTS_LIST.map(f => ({ name: f, css: `'${f}', 'Segoe UI', Arial, sans-serif`, gf: f }))];
+  const loadedGFonts = new Set(["Inter", "Montserrat", "Plus Jakarta Sans"]);
+
+  function loadGoogleFont(fontName) {
+    if (!fontName || loadedGFonts.has(fontName)) return;
+    loadedGFonts.add(fontName);
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontName)}:wght@400;600;700;800;900&display=swap`;
+    document.head.appendChild(link);
+  }
+
+  function populateFonts(filter = '') {
+    const sel = document.getElementById('select-font');
+    const cur = sel.value;
+    sel.innerHTML = '';
+    const q = filter.toLowerCase();
+    ALL_FONTS.filter(f => f.name.toLowerCase().includes(q)).forEach(f => sel.add(new Option(f.name, f.css)));
+    if (cur) sel.value = cur;
+    document.getElementById('font-count').textContent = ALL_FONTS.length;
+  }
+  function filterFonts(q) { populateFonts(q); }
+  function onDraftFontChange(css) {
+    const m = ALL_FONTS.find(f => f.css === css);
+    if (m && m.gf) loadGoogleFont(m.gf);
+    markDraftDirty();
+  }
+
+  const POS_OPTIONS = [
+    { val: "pos-tl", label: "↖ Topo Esquerdo" }, { val: "pos-tc", label: "⬆ Topo Centro" }, { val: "pos-tr", label: "↗ Topo Direito" },
+    { val: "pos-ml", label: "⬅ Meio Esquerdo" }, { val: "pos-mr", label: "➡ Meio Direito" },
+    { val: "pos-bl", label: "↙ Baixo Esquerdo" }, { val: "pos-bc", label: "⬇ Baixo Centro" }, { val: "pos-br", label: "↘ Baixo Direito" }
+  ];
+
+  const PALETTES = [
+    { name: "01. Amarelo Ouro & Branco (Padrão)", bg1: "#ffffff", bg2: "#f8fafc", acc: "#f5b800", grad: "linear-gradient(135deg, #ffd000 0%, #f59e0b 100%)", tMain: "#111827", tSub: "#4b5563", tAcc: "#111827" },
+    { name: "02. Amarelo Solar & Branco Puro", bg1: "#ffffff", bg2: "#fefce8", acc: "#eab308", grad: "linear-gradient(135deg, #fde047 0%, #eab308 100%)", tMain: "#18181b", tSub: "#52525b", tAcc: "#18181b" },
+    { name: "03. Amarelo & Preto Carbono", bg1: "#121215", bg2: "#1c1c21", acc: "#facc15", grad: "linear-gradient(135deg, #fde047 0%, #eab308 100%)", tMain: "#ffffff", tSub: "#d4d4d8", tAcc: "#121215" },
+    { name: "04. Dourado Real & Branco Marfim", bg1: "#fffdf9", bg2: "#f7f3e8", acc: "#d97706", grad: "linear-gradient(135deg, #f59e0b 0%, #b45309 100%)", tMain: "#1c1917", tSub: "#57534e", tAcc: "#ffffff" },
+    { name: "05. Dourado & Preto Luxo", bg1: "#09090b", bg2: "#18181b", acc: "#d97706", grad: "linear-gradient(135deg, #fbbf24 0%, #b45309 100%)", tMain: "#fafafa", tSub: "#a1a1aa", tAcc: "#09090b" },
+    { name: "06. Azul Celestial & Branco", bg1: "#ffffff", bg2: "#f0f9ff", acc: "#0284c7", grad: "linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)", tMain: "#0f172a", tSub: "#475569", tAcc: "#ffffff" },
+    { name: "07. Azul Marinho & Dourado", bg1: "#0f172a", bg2: "#1e293b", acc: "#f59e0b", grad: "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)", tMain: "#ffffff", tSub: "#cbd5e1", tAcc: "#0f172a" },
+    { name: "08. Azul Royal & Ciano Degradê", bg1: "#090d16", bg2: "#111827", acc: "#3b82f6", grad: "linear-gradient(135deg, #2563eb 0%, #06b6d4 100%)", tMain: "#ffffff", tSub: "#94a3b8", tAcc: "#ffffff" },
+    { name: "09. Roxo Majestade & Branco", bg1: "#ffffff", bg2: "#faf5ff", acc: "#7c3aed", grad: "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)", tMain: "#1e1b4b", tSub: "#4c1d95", tAcc: "#ffffff" },
+    { name: "10. Roxo & Rosa Degradê Escuro", bg1: "#13091f", bg2: "#1f1033", acc: "#c026d3", grad: "linear-gradient(135deg, #9333ea 0%, #ec4899 100%)", tMain: "#ffffff", tSub: "#e9d5ff", tAcc: "#ffffff" },
+    { name: "11. Verde Esmeralda & Branco", bg1: "#ffffff", bg2: "#ecfdf5", acc: "#059669", grad: "linear-gradient(135deg, #10b981 0%, #047857 100%)", tMain: "#064e3b", tSub: "#374151", tAcc: "#ffffff" },
+    { name: "12. Verde Menta & Escuro", bg1: "#0c1713", bg2: "#13241e", acc: "#34d399", grad: "linear-gradient(135deg, #34d399 0%, #059669 100%)", tMain: "#ffffff", tSub: "#a7f3d0", tAcc: "#064e3b" },
+    { name: "13. Vermelho Avivamento & Branco", bg1: "#ffffff", bg2: "#fef2f2", acc: "#dc2626", grad: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)", tMain: "#18181b", tSub: "#52525b", tAcc: "#ffffff" },
+    { name: "14. Fogo (Vermelho & Laranja)", bg1: "#141417", bg2: "#1f1f24", acc: "#f97316", grad: "linear-gradient(135deg, #dc2626 0%, #f97316 100%)", tMain: "#ffffff", tSub: "#e4e4e7", tAcc: "#ffffff" },
+    { name: "15. Laranja Vibrante & Branco", bg1: "#ffffff", bg2: "#fff7ed", acc: "#ea580c", grad: "linear-gradient(135deg, #fb923c 0%, #ea580c 100%)", tMain: "#1c1917", tSub: "#57534e", tAcc: "#ffffff" },
+    { name: "16. Vinho & Dourado Claro", bg1: "#240b14", bg2: "#36111e", acc: "#fbbf24", grad: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)", tMain: "#ffffff", tSub: "#fecdd3", tAcc: "#240b14" },
+    { name: "17. Rosa Culto de Mulheres", bg1: "#ffffff", bg2: "#fdf2f8", acc: "#db2777", grad: "linear-gradient(135deg, #f472b6 0%, #db2777 100%)", tMain: "#500724", tSub: "#831843", tAcc: "#ffffff" },
+    { name: "18. Coral & Pêssego Suave", bg1: "#ffffff", bg2: "#fff1f2", acc: "#f43f5e", grad: "linear-gradient(135deg, #fb7185 0%, #f97316 100%)", tMain: "#1f2937", tSub: "#4b5563", tAcc: "#ffffff" },
+    { name: "19. Turquesa & Branco Limpo", bg1: "#ffffff", bg2: "#f0fdfa", acc: "#0d9488", grad: "linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%)", tMain: "#134e4a", tSub: "#374151", tAcc: "#ffffff" },
+    { name: "20. Índigo Profundo & Branco", bg1: "#ffffff", bg2: "#eef2ff", acc: "#4f46e5", grad: "linear-gradient(135deg, #6366f1 0%, #4338ca 100%)", tMain: "#1e1b4b", tSub: "#4338ca", tAcc: "#ffffff" },
+    { name: "21. Prata Minimalista & Branco", bg1: "#ffffff", bg2: "#f4f4f5", acc: "#52525b", grad: "linear-gradient(135deg, #71717a 0%, #3f3f46 100%)", tMain: "#18181b", tSub: "#52525b", tAcc: "#ffffff" },
+    { name: "22. Preto & Branco Alto Contraste", bg1: "#ffffff", bg2: "#f4f4f5", acc: "#000000", grad: "linear-gradient(135deg, #27272a 0%, #000000 100%)", tMain: "#000000", tSub: "#3f3f46", tAcc: "#ffffff" },
+    { name: "23. Modo Noturno & Branco Puro", bg1: "#09090b", bg2: "#18181b", acc: "#ffffff", grad: "linear-gradient(135deg, #ffffff 0%, #d4d4d8 100%)", tMain: "#ffffff", tSub: "#a1a1aa", tAcc: "#09090b" },
+    { name: "24. Verde Oliva & Creme", bg1: "#fcfdf9", bg2: "#f2f5ea", acc: "#4d7c0f", grad: "linear-gradient(135deg, #84cc16 0%, #4d7c0f 100%)", tMain: "#1a2e05", tSub: "#3f6212", tAcc: "#ffffff" },
+    { name: "25. Bronze & Areia", bg1: "#faf8f5", bg2: "#f2ece4", acc: "#9a3412", grad: "linear-gradient(135deg, #c2410c 0%, #7c2d12 100%)", tMain: "#291d18", tSub: "#57534e", tAcc: "#ffffff" },
+    { name: "26. Azul Céu & Amarelo Sol", bg1: "#ffffff", bg2: "#f0f9ff", acc: "#f59e0b", grad: "linear-gradient(135deg, #0ea5e9 0%, #facc15 100%)", tMain: "#0f172a", tSub: "#475569", tAcc: "#0f172a" },
+    { name: "27. Roxo & Dourado Imperial", bg1: "#1a1025", bg2: "#261736", acc: "#facc15", grad: "linear-gradient(135deg, #fde047 0%, #ca8a04 100%)", tMain: "#ffffff", tSub: "#d8b4fe", tAcc: "#1a1025" },
+    { name: "28. Ciano Neon & Escuro", bg1: "#081217", bg2: "#0f2029", acc: "#06b6d4", grad: "linear-gradient(135deg, #22d3ee 0%, #0284c7 100%)", tMain: "#ffffff", tSub: "#bae6fd", tAcc: "#081217" },
+    { name: "29. Verde Floresta & Ouro", bg1: "#0a1912", bg2: "#11291e", acc: "#eab308", grad: "linear-gradient(135deg, #facc15 0%, #ca8a04 100%)", tMain: "#ffffff", tSub: "#bbf7d0", tAcc: "#0a1912" },
+    { name: "30. Pôr do Sol (Roxo & Laranja)", bg1: "#18121e", bg2: "#241b2e", acc: "#f97316", grad: "linear-gradient(135deg, #7c3aed 0%, #f97316 100%)", tMain: "#ffffff", tSub: "#e2e8f0", tAcc: "#ffffff" }
+  ];
+
+  const PRESETS = [
+    { name: "01. Culto de Celebração", ltT: "Pr. João Silva", ltB: "Palavra", ltS: "Fé Inabalável • Marcos 4:35", hlT: "AO VIVO", hlX: "Culto de Celebração" },
+    { name: "02. Louvor & Adoração", ltT: "Ministério de Louvor", ltB: "Adoração", ltS: "Cântico: Grande é o Senhor", hlT: "LOUVOR", hlX: "Adorando em Espírito" },
+    { name: "03. Pregação da Palavra", ltT: "Pr. Titular", ltB: "Mensagem", ltS: "O Poder da Graça • Efésios 2:8", hlT: "PALAVRA", hlX: "Ministração das Escrituras" },
+    { name: "04. Dízimos e Ofertas", ltT: "Dízimos e Ofertas", ltB: "Contribuição", ltS: "M-Pesa • e-Mola • BIM • PIX", hlT: "OFERTAS", hlX: "Fidelidade e Generosidade" },
+    { name: "05. Santa Ceia do Senhor", ltT: "Santa Ceia", ltB: "Comunhão", ltS: "Fazei isto em memória de Mim", hlT: "SANTA CEIA", hlX: "Memorial de Cristo" },
+    { name: "06. Clamor e Intercessão", ltT: "Momento de Oração", ltB: "Intercessão", ltS: "Deixe o seu pedido no chat", hlT: "ORAÇÃO", hlX: "Clamor pela Família" },
+    { name: "07. Culto de Jovens", ltT: "Rede de Jovens", ltB: "Juventude", ltS: "Geração Eleita • 1 Pedro 2:9", hlT: "JOVENS", hlX: "Culto da Juventude" },
+    { name: "08. Culto de Mulheres", ltT: "Ministério de Mulheres", ltB: "Mulheres", ltS: "Mulher Virtuosa • Provérbios 31", hlT: "MULHERES", hlX: "Mulheres de Fé" },
+    { name: "09. Culto de Homens", ltT: "Ministério de Homens", ltB: "Homens", ltS: "Sede Fortes e Corajosos", hlT: "HOMENS", hlX: "Homens de Honra" },
+    { name: "10. Culto da Família", ltT: "Culto da Família", ltB: "Família", ltS: "Eu e a minha casa serviremos", hlT: "FAMÍLIA", hlX: "Bênção sobre os Lares" },
+    { name: "11. Estudo Bíblico", ltT: "Estudo Bíblico", ltB: "Ensino", ltS: "Crescendo no Conhecimento", hlT: "ENSINO", hlX: "Escola Bíblica" },
+    { name: "12. Vigília de Oração", ltT: "Vigília de Poder", ltB: "Vigília", ltS: "Buscando a Face do Senhor", hlT: "VIGÍLIA", hlX: "Noite de Avivamento" },
+    { name: "13. Batismo nas Águas", ltT: "Cerimónia de Batismo", ltB: "Batismo", ltS: "Nova Vida em Cristo", hlT: "BATISMO", hlX: "Novas Vidas" },
+    { name: "14. Apresentação de Crianças", ltT: "Apresentação de Bebés", ltB: "Consagração", ltS: "Herança do Senhor • Sl 127:3", hlT: "CRIANÇAS", hlX: "Consagração" },
+    { name: "15. Boas-Vindas Visitantes", ltT: "Seja Muito Bem-Vindo!", ltB: "Receção", ltS: "É uma alegria ter você aqui", hlT: "BEM-VINDO", hlX: "A Casa está Aberta" },
+    { name: "16. Testemunho de Fé", ltT: "Momento de Testemunho", ltB: "Testemunho", ltS: "Grandes coisas fez o Senhor", hlT: "TESTEMUNHO", hlX: "Obras de Deus" },
+    { name: "17. Conferência / Congresso", ltT: "Conferência Anual", ltB: "Congresso", ltS: "Dias de Avivamento", hlT: "CONGRESSO", hlX: "Conferência Geral" },
+    { name: "18. Cantata / Musical", ltT: "Coro & Orquestra", ltB: "Musical", ltS: "Cantata Especial de Louvor", hlT: "MUSICAL", hlX: "Apresentação Especial" },
+    { name: "19. Campanha de Oração", ltT: "Campanha de Fé", ltB: "Propósito", ltS: "7 Semanas de Vitória", hlT: "CAMPANHA", hlX: "Propósito Especial" },
+    { name: "20. Missões & Evangelismo", ltT: "Culto de Missões", ltB: "Missões", ltS: "Ide por todo o mundo", hlT: "MISSÕES", hlX: "Alcançando Nações" },
+    { name: "21. Casamento / Bodas", ltT: "Cerimónia Matrimonial", ltB: "Casamento", ltS: "Cordão de Três Dobras", hlT: "CASAMENTO", hlX: "Celebração do Amor" },
+    { name: "22. Ação de Graças", ltT: "Ação de Graças", ltB: "Gratidão", ltS: "Em tudo dai graças", hlT: "GRATIDÃO", hlX: "Coração Agradecido" },
+    { name: "23. Culto da Virada", ltT: "Culto da Virada", ltB: "Ano Novo", ltS: "Consagrando o Novo Ano", hlT: "VIRADA", hlX: "Novo Tempo" },
+    { name: "24. Páscoa / Ressurreição", ltT: "Culto da Ressurreição", ltB: "Páscoa", ltS: "Ele Vive! A morte foi vencida", hlT: "PÁSCOA", hlX: "Ele Vive" },
+    { name: "25. Natal / Nascimento", ltT: "Culto de Natal", ltB: "Natal", ltS: "Nasceu o Salvador • Lc 2:11", hlT: "NATAL", hlX: "Emanuel" },
+    { name: "26. Reunião de Obreiros", ltT: "Liderança & Obreiros", ltB: "Liderança", ltS: "Servindo com Excelência", hlT: "OBREIROS", hlX: "Formação" },
+    { name: "27. Redes Sociais", ltT: "Siga-nos nas Redes", ltB: "Digital", ltS: "YouTube • Facebook • Instagram", hlT: "CONECTE-SE", hlX: "Igreja Online" },
+    { name: "28. Culto Infantil / Kids", ltT: "Ministério Infantil", ltB: "Kids", ltS: "Pequenos Adoradores", hlT: "KIDS", hlX: "Espaço Infantil" },
+    { name: "29. Ação Social", ltT: "Projeto Social", ltB: "Solidariedade", ltS: "Fé com Obras • Tiago 2:17", hlT: "SOCIAL", hlX: "Estendendo as Mãos" },
+    { name: "30. Bênção Apostólica", ltT: "Bênção Apostólica", ltB: "Encerramento", ltS: "Graça e Paz • Nm 6:24", hlT: "BÊNÇÃO", hlX: "Encerramento" }
+  ];
+
+  /* ================= 3. AVISOS, BLOCOS E RENDERIZADOR DUAL ================= */
+  const syncChannel = new BroadcastChannel('zion_midia_lower_web_v1');
+  let draftLogoDataUrl = '';
+
+  const DEFAULT_AVISOS = [
+    "Seja bem-vindo à nossa transmissão ao vivo!",
+    "Partilhe esta live com a sua família e amigos",
+    "Cultos de Oração: Quartas-feiras às 18h00 • Culto da Família: Domingos às 09h00"
+  ];
+
+  const INITIAL_BLOCKS = [
+    { type: 'tarja', id: 'b1', pos: 'pos-bl', visible: true, title: 'Pr. João Silva', badge: 'Palavra', sub: 'Tema: Fé Inabalável • Marcos 4:35' },
+    { type: 'points', id: 'b2', pos: 'pos-mr', visible: true, title: 'Pontos da Mensagem', items: [
+      { num: '1', text: 'A fé que vence as tempestades' },
+      { num: '2', text: 'O poder da oração perseverante' },
+      { num: '3', text: 'Vivendo as promessas de Deus' },
+      { num: '4', text: '' }, { num: '5', text: '' }, { num: '6', text: '' }, { num: '7', text: '' }, { num: '8', text: '' }
+    ]},
+    { type: 'payment', id: 'b3', pos: 'pos-br', visible: true, title: 'Formas de Contribuição', mpesa: '84 000 0000', emola: '87 000 0000', bim: '0001 0000 00000000000 00', pix: 'igreja@email.com', holder: 'Titular: Igreja Evangélica Exemplo', qrCustom: '' },
+    { type: 'highlight', id: 'b4', pos: 'pos-tl', visible: true, tag: 'AO VIVO', text: 'Culto de Celebração e Adoração' },
+    { type: 'theme', id: 'b5', pos: 'pos-tr', visible: true, side: 'SÉRIE', title: 'Ano da Colheita Abundante', verse: 'Gálatas 6:9 • Não nos cansemos' }
+  ];
+
+  function addAvisoRow(textVal = '', isUser = true) {
+    const list = document.getElementById('avisos-editor-list');
+    const row = document.createElement('div');
+    row.className = 'pt-edit-row';
+    row.innerHTML = `<input class="u-input aviso-txt-input" value="${textVal}" placeholder="Digite o aviso..." oninput="markDraftDirty()"><button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty();">✕</button>`;
+    list.appendChild(row);
+    if (isUser) markDraftDirty();
+  }
+
+  function getAvisosFromEditor() {
+    return Array.from(document.querySelectorAll('#avisos-editor-list .aviso-txt-input')).map(i => i.value);
+  }
+
+  function markDraftDirty() {
+    const btn = document.getElementById('btn-take-live');
+    btn.classList.add('has-pending');
+    btn.textContent = '🚀 EXIBIR NA LIVE (PENDENTE • F2)';
+    renderIntoCanvas('pvw-canvas', collectDraftState(), false);
+  }
+
+  function clearDraftDirty() {
+    const btn = document.getElementById('btn-take-live');
+    btn.classList.remove('has-pending');
+    btn.textContent = '✅ EXIBIR NA LIVE (NO AR • F2)';
+  }
+
+  function posOptionsHtml(sel) {
+    return POS_OPTIONS.map(o => `<option value="${o.val}" ${o.val === sel ? 'selected' : ''}>${o.label}</option>`).join('');
+  }
+
+  function addBlock(type, data = null, isUserAction = true) {
+    const grid = document.getElementById('blocks-editor-grid');
+    const id = (data && data.id) || ('blk_' + Date.now() + '_' + Math.floor(Math.random()*999));
+    const card = document.createElement('div');
+    const isVis = data ? data.visible : true;
+    card.className = 'zion-card blk-card' + (isVis ? ' is-live' : '');
+    card.dataset.id = id;
+    card.dataset.type = type;
+
+    let labelName = '', bodyHtml = '';
+    if (type === 'tarja') {
+      labelName = '🏷️ Tarja Principal';
+      const d = data || { pos: 'pos-bl', title: 'Novo Orador / Cantor', badge: 'Etiqueta', sub: 'Subtítulo ou Versículo' };
+      bodyHtml = `
+        <select class="u-select f-pos" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+        <input class="u-input f-title" value="${d.title}" placeholder="Título Principal" oninput="markDraftDirty()">
+        <div style="display:grid;grid-template-columns:1fr 1.8fr;gap:5px;">
+          <input class="u-input f-badge" value="${d.badge}" placeholder="Etiqueta" oninput="markDraftDirty()">
+          <input class="u-input f-sub" value="${d.sub}" placeholder="Subtítulo" oninput="markDraftDirty()">
+        </div>`;
+    } else if (type === 'points') {
+      labelName = '📋 Pontos da Mensagem';
+      const d = data || { pos: 'pos-mr', title: 'Pontos da Mensagem', items: [{num:'1',text:'Primeiro ponto'},{num:'2',text:'Segundo ponto'},{num:'3',text:''}] };
+      const rowsHtml = d.items.map(it => `
+        <div class="pt-edit-row">
+          <input class="u-input pt-num-input" value="${it.num}" oninput="markDraftDirty()">
+          <input class="u-input pt-txt-input" value="${it.text}" placeholder="Texto do ponto..." oninput="markDraftDirty()">
+          <button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty();">✕</button>
+        </div>`).join('');
+      bodyHtml = `
+        <div style="display:flex;gap:5px;">
+          <select class="u-select f-pos" style="flex:1;" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+          <input class="u-input f-title" style="flex:1.2;" value="${d.title}" placeholder="Título" oninput="markDraftDirty()">
+        </div>
+        <div class="pts-editor-list">${rowsHtml}</div>
+        <button class="btn-add-item" onclick="addPointToCard(this)">+ Adicionar Ponto</button>`;
+    } else if (type === 'payment') {
+      labelName = '💳 Ofertas & Dízimos';
+      const d = data || { pos: 'pos-br', title: 'Formas de Contribuição', mpesa: '84 000 0000', emola: '87 000 0000', bim: '', pix: '', holder: 'Titular: Nome da Conta', qrCustom: '' };
+      bodyHtml = `
+        <div style="display:flex;gap:5px;">
+          <select class="u-select f-pos" style="flex:1;" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+          <input class="u-input f-title" style="flex:1.2;" value="${d.title}" placeholder="Título" oninput="markDraftDirty()">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+          <input class="u-input f-mpesa" value="${d.mpesa}" placeholder="M-Pesa" oninput="markDraftDirty()">
+          <input class="u-input f-emola" value="${d.emola}" placeholder="e-Mola" oninput="markDraftDirty()">
+          <input class="u-input f-bim" value="${d.bim}" placeholder="BIM / NIB" oninput="markDraftDirty()">
+          <input class="u-input f-pix" value="${d.pix}" placeholder="PIX" oninput="markDraftDirty()">
+        </div>
+        <input class="u-input f-holder" value="${d.holder}" placeholder="Nome da Conta (Confirmação)" style="border-color:#f59e0b;" oninput="markDraftDirty()">
+        <input type="hidden" class="f-qrcustom" value="${d.qrCustom || ''}">
+        <label class="u-upload">📷 Subir QR Code Próprio<input type="file" accept="image/*" style="display:none;" onchange="uploadCardQR(event, this)"></label>`;
+    } else if (type === 'highlight') {
+      labelName = '🔴 Destaque (Ao Vivo)';
+      const d = data || { pos: 'pos-tl', tag: 'AO VIVO', text: 'Culto de Celebração' };
+      bodyHtml = `
+        <select class="u-select f-pos" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:5px;">
+          <input class="u-input f-tag" value="${d.tag}" placeholder="Tag" oninput="markDraftDirty()">
+          <input class="u-input f-text" value="${d.text}" placeholder="Texto de destaque" oninput="markDraftDirty()">
+        </div>`;
+    } else if (type === 'theme') {
+      labelName = '✨ Tarja de Tema / Série';
+      const d = data || { pos: 'pos-tr', side: 'SÉRIE', title: 'Tema do Culto', verse: 'Referência Bíblica' };
+      bodyHtml = `
+        <select class="u-select f-pos" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:5px;">
+          <input class="u-input f-side" value="${d.side}" placeholder="Etiqueta" oninput="markDraftDirty()">
+          <input class="u-input f-title" value="${d.title}" placeholder="Tema" oninput="markDraftDirty()">
+        </div>
+        <input class="u-input f-verse" value="${d.verse}" placeholder="Versículo / Subtítulo" oninput="markDraftDirty()">`;
+    }
+
+    card.innerHTML = `
+      <div class="zion-card-head">
+        <span class="zion-card-title"><span class="dot"></span> ${labelName}</span>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button class="sw-btn blk-sw ${isVis ? 'active' : ''}" onclick="toggleBlockCard(this)">${isVis ? 'ON' : 'OFF'}</button>
+          <button class="btn-del-item" title="Remover bloco" onclick="this.closest('.blk-card').remove();markDraftDirty();">✕</button>
+        </div>
+      </div>
+      ${bodyHtml}
+    `;
+    grid.appendChild(card);
+    if (isUserAction) markDraftDirty();
+  }
+
+  function addPointToCard(btn) {
+    const list = btn.previousElementSibling;
+    const nextIdx = list.children.length + 1;
+    const row = document.createElement('div');
+    row.className = 'pt-edit-row';
+    row.innerHTML = `<input class="u-input pt-num-input" value="${nextIdx}" oninput="markDraftDirty()"><input class="u-input pt-txt-input" value="" placeholder="Texto do ponto..." oninput="markDraftDirty()"><button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty();">✕</button>`;
+    list.appendChild(row);
+    markDraftDirty();
+  }
+
+  function toggleBlockCard(btn) {
+    const card = btn.closest('.blk-card');
+    const act = btn.classList.toggle('active');
+    btn.textContent = act ? 'ON' : 'OFF';
+    card.classList.toggle('is-live', act);
+    markDraftDirty();
+  }
+
+  function toggleDraftSwitch(btn, cardId = null) {
+    const act = btn.classList.toggle('active');
+    btn.textContent = act ? 'ON' : 'OFF';
+    if (cardId) document.getElementById(cardId).classList.toggle('is-live', act);
+    markDraftDirty();
+  }
+
+  function uploadLogoDraft(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      draftLogoDataUrl = ev.target.result;
+      const sw = document.getElementById('sw-logo');
+      if (!sw.classList.contains('active')) toggleDraftSwitch(sw, 'card-logo'); else markDraftDirty();
+    };
+    r.readAsDataURL(f);
+  }
+
+  function uploadCardQR(event, input) {
+    const file = event.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = e => { input.closest('.blk-card').querySelector('.f-qrcustom').value = e.target.result; markDraftDirty(); };
+    r.readAsDataURL(file);
+  }
+
+  function applyPresetToDraft(idx) {
+    const pr = PRESETS[idx];
+    const tCard = document.querySelector('.blk-card[data-type="tarja"]');
+    if (tCard) { tCard.querySelector('.f-title').value = pr.ltT; tCard.querySelector('.f-badge').value = pr.ltB; tCard.querySelector('.f-sub').value = pr.ltS; }
+    const hCard = document.querySelector('.blk-card[data-type="highlight"]');
+    if (hCard) { hCard.querySelector('.f-tag').value = pr.hlT; hCard.querySelector('.f-text').value = pr.hlX; }
+    markDraftDirty();
+  }
+
+  function toggleAllDraftBlocks(show) {
+    document.querySelectorAll('.blk-card').forEach(c => {
+      c.classList.toggle('is-live', show);
+      const sw = c.querySelector('.blk-sw'); sw.classList.toggle('active', show); sw.textContent = show ? 'ON' : 'OFF';
+    });
+    const fsw = document.getElementById('sw-footer'); fsw.classList.toggle('active', show); fsw.textContent = show ? 'ON' : 'OFF';
+    markDraftDirty();
+  }
+
+  function collectDraftState() {
+    const blocks = Array.from(document.querySelectorAll('#blocks-editor-grid .blk-card')).map(c => {
+      const type = c.dataset.type;
+      const base = { id: c.dataset.id, type, pos: c.querySelector('.f-pos').value, visible: c.querySelector('.blk-sw').classList.contains('active') };
+      if (type === 'tarja') return { ...base, title: c.querySelector('.f-title').value, badge: c.querySelector('.f-badge').value, sub: c.querySelector('.f-sub').value };
+      if (type === 'points') return { ...base, title: c.querySelector('.f-title').value, items: Array.from(c.querySelectorAll('.pt-edit-row')).map(r => ({ num: r.querySelector('.pt-num-input').value, text: r.querySelector('.pt-txt-input').value })) };
+      if (type === 'payment') return { ...base, title: c.querySelector('.f-title').value, mpesa: c.querySelector('.f-mpesa').value, emola: c.querySelector('.f-emola').value, bim: c.querySelector('.f-bim').value, pix: c.querySelector('.f-pix').value, holder: c.querySelector('.f-holder').value, qrCustom: c.querySelector('.f-qrcustom').value };
+      if (type === 'highlight') return { ...base, tag: c.querySelector('.f-tag').value, text: c.querySelector('.f-text').value };
+      if (type === 'theme') return { ...base, side: c.querySelector('.f-side').value, title: c.querySelector('.f-title').value, verse: c.querySelector('.f-verse').value };
+      return base;
+    });
+
+    return {
+      palette: document.getElementById('select-palette').value,
+      transition: document.getElementById('select-transition').value,
+      font: document.getElementById('select-font').value,
+      fontScale: document.getElementById('in-font-scale').value,
+      footerMode: document.getElementById('in-ft-mode').value,
+      footerVis: document.getElementById('sw-footer').classList.contains('active'),
+      ftLabel: document.getElementById('in-ft-label').value,
+      avisos: getAvisosFromEditor(),
+      logoVis: document.getElementById('sw-logo').classList.contains('active'),
+      logoPos: document.getElementById('pos-logo').value,
+      logoSize: document.getElementById('in-logo-size').value,
+      logoSrc: draftLogoDataUrl,
+      blocks
+    };
+  }
+
+  function drawQRCanvas(canvas, seedText) {
+    const ctx = canvas.getContext('2d'), size = 110, cells = 21, cs = size / cells;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#111827';
+    const f = (x, y) => {
+      ctx.fillRect(x*cs, y*cs, 7*cs, 7*cs);
+      ctx.fillStyle = '#fff'; ctx.fillRect((x+1)*cs, (y+1)*cs, 5*cs, 5*cs);
+      ctx.fillStyle = '#111827'; ctx.fillRect((x+2)*cs, (y+2)*cs, 3*cs, 3*cs);
+    };
+    f(0,0); f(cells-7,0); f(0,cells-7);
+    let h = 0; for (let i=0;i<seedText.length;i++) h = ((h<<5)-h)+seedText.charCodeAt(i);
+    for (let r=0;r<cells;r++) for (let c=0;c<cells;c++) {
+      if (!((r<8&&c<8)||(r<8&&c>cells-9)||(r>cells-9&&c<8)) && Math.abs(Math.sin(h+r*31+c*17))>0.48) ctx.fillRect(c*cs,r*cs,cs,cs);
+    }
+  }
+
+  function renderIntoCanvas(canvasId, s, animateEnter) {
+    if (!s) return;
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const p = PALETTES[s.palette] || PALETTES[0];
+    const match = ALL_FONTS.find(f => f.css === s.font);
+    if (match && match.gf) loadGoogleFont(match.gf);
+
+    canvas.className = `overlay-canvas ${s.transition || 'trans-slide-l'}`;
+    canvas.style.setProperty('--bg-primary', p.bg1);
+    canvas.style.setProperty('--bg-secondary', p.bg2);
+    canvas.style.setProperty('--accent', p.acc);
+    canvas.style.setProperty('--accent-grad', p.grad);
+    canvas.style.setProperty('--text-main', p.tMain);
+    canvas.style.setProperty('--text-sub', p.tSub);
+    canvas.style.setProperty('--text-on-accent', p.tAcc);
+    canvas.style.setProperty('--font-main', s.font);
+    canvas.style.setProperty('--font-scale', (s.fontScale / 100).toFixed(2));
+    canvas.style.setProperty('--logo-size', s.logoSize + 'px');
+    canvas.style.fontFamily = s.font;
+
+    const fxClass = animateEnter ? 'enter-fx' : '';
+    const joinedAvisos = (s.avisos || []).filter(a => a.trim() !== '').join('   •   ') || 'Transmissão ao vivo';
+
+    canvas.innerHTML = `
+      <div class="overlay-item isolated-logo ${s.logoPos || 'pos-tl'} ${s.logoVis && s.logoSrc ? fxClass : 'hidden'}">
+        <img src="${s.logoSrc || ''}" alt="Logo">
+      </div>
+      <div class="blocks-container"></div>
+      <div class="footer-ticker ${s.footerMode || 'mode-floating'} ${s.footerVis ? fxClass : 'hidden'}">
+        <div class="ticker-label">${s.ftLabel || 'AVISOS'}</div>
+        <div class="ticker-track"><div class="ticker-text">${joinedAvisos}</div></div>
+      </div>
+    `;
+
+    const out = canvas.querySelector('.blocks-container');
+    const stack = {};
+    (s.blocks || []).forEach(b => {
+      const div = document.createElement('div');
+      div.className = `overlay-item ${b.pos} ${b.visible ? fxClass : 'hidden'}`;
+      if (b.visible) {
+        const cnt = stack[b.pos] || 0;
+        if (cnt > 0) {
+          if (b.pos.startsWith('pos-b')) div.style.bottom = (125 + cnt * 115) + 'px';
+          else if (b.pos.startsWith('pos-t')) div.style.top = (50 + cnt * 95) + 'px';
+        }
+        stack[b.pos] = cnt + 1;
+      }
+
+      if (b.type === 'tarja') {
+        div.classList.add('lower-third');
+        div.innerHTML = `<div class="lt-accent-bar"></div><div class="lt-content"><div class="lt-title">${b.title}</div><div class="lt-subtitle-wrap">${b.badge?`<span class="lt-badge">${b.badge}</span>`:''}<span class="lt-subtitle">${b.sub}</span></div></div>`;
+      } else if (b.type === 'points') {
+        div.classList.add('points-card');
+        const pts = b.items.filter(i => i.text.trim() !== '').map(i => `<div class="point-item"><span class="point-num">${i.num||'•'}</span><span>${i.text}</span></div>`).join('');
+        div.innerHTML = `<div class="points-header"><span class="points-title">${b.title}</span><span class="points-badge">ESBOÇO</span></div><div class="points-list">${pts}</div>`;
+      } else if (b.type === 'payment') {
+        div.classList.add('qr-card');
+        let rows = '';
+        if (b.mpesa) rows += `<div class="pay-row"><span class="pay-tag tag-mpesa">M-PESA</span><span>${b.mpesa}</span></div>`;
+        if (b.emola) rows += `<div class="pay-row"><span class="pay-tag tag-emola">E-MOLA</span><span>${b.emola}</span></div>`;
+        if (b.bim)   rows += `<div class="pay-row"><span class="pay-tag tag-bim">BIM</span><span>${b.bim}</span></div>`;
+        if (b.pix)   rows += `<div class="pay-row"><span class="pay-tag tag-pix">PIX</span><span>${b.pix}</span></div>`;
+        const qrHtml = b.qrCustom ? `<img src="${b.qrCustom}">` : `<canvas width="110" height="110"></canvas>`;
+        div.innerHTML = `<div class="qr-img-box">${qrHtml}</div><div class="qr-info"><span class="qr-badge">DÍZIMOS & OFERTAS</span><div class="qr-title">${b.title}</div><div class="pay-list">${rows}</div>${b.holder?`<div class="pay-holder">${b.holder}</div>`:''}</div>`;
+        if (!b.qrCustom) setTimeout(() => { const cv = div.querySelector('canvas'); if (cv) drawQRCanvas(cv, (b.mpesa||'')+(b.pix||'ZION')); }, 0);
+      } else if (b.type === 'highlight') {
+        div.classList.add('highlight-box');
+        div.innerHTML = `<div class="highlight-tag"><span class="live-dot"></span><span>${b.tag}</span></div><div class="highlight-text">${b.text}</div>`;
+      } else if (b.type === 'theme') {
+        div.classList.add('theme-banner');
+        div.innerHTML = `<div class="theme-banner-side">${b.side}</div><div class="theme-banner-body"><div class="theme-banner-title">${b.title}</div><div class="theme-banner-verse">${b.verse}</div></div>`;
+      }
+      out.appendChild(div);
+    });
+  }
+
+  function pushToLive() {
+    const state = collectDraftState();
+    lastLiveState = state;
+    renderIntoCanvas('pvw-canvas', state, false);
+    renderIntoCanvas('pgm-canvas', state, true);
+    localStorage.setItem('zion_midia_lower_web_state', JSON.stringify(state));
+    syncChannel.postMessage(state);
+    hostConns.forEach(c => { if (c.open) c.send(state); });
+    if (clientConn && clientConn.open) clientConn.send(state);
+    clearDraftDirty();
+  }
+
+  function populateEditorFromState(s) {
+    if (!s) return;
+    document.getElementById('select-palette').value = s.palette;
+    if (s.transition) document.getElementById('select-transition').value = s.transition;
+    document.getElementById('select-font').value = s.font;
+    document.getElementById('in-font-scale').value = s.fontScale;
+    document.getElementById('font-scale-val').textContent = s.fontScale;
+    document.getElementById('in-ft-mode').value = s.footerMode;
+    document.getElementById('in-ft-label').value = s.ftLabel || 'AVISOS';
+
+    const avList = document.getElementById('avisos-editor-list');
+    avList.innerHTML = '';
+    (s.avisos && s.avisos.length ? s.avisos : DEFAULT_AVISOS).forEach(a => addAvisoRow(a, false));
+
+    const fsw = document.getElementById('sw-footer');
+    fsw.classList.toggle('active', s.footerVis); fsw.textContent = s.footerVis ? 'ON' : 'OFF';
+
+    draftLogoDataUrl = s.logoSrc || '';
+    const lsw = document.getElementById('sw-logo');
+    lsw.classList.toggle('active', s.logoVis); lsw.textContent = s.logoVis ? 'ON' : 'OFF';
+    document.getElementById('card-logo').classList.toggle('is-live', s.logoVis);
+    document.getElementById('pos-logo').value = s.logoPos;
+    document.getElementById('in-logo-size').value = s.logoSize;
+    document.getElementById('logo-size-val').textContent = s.logoSize;
+
+    document.getElementById('blocks-editor-grid').innerHTML = '';
+    (s.blocks || []).forEach(b => addBlock(b.type, b, false));
+  }
+
+  function copyObsUrl() {
+    const i = document.getElementById('obs-url-field'); i.select(); navigator.clipboard.writeText(i.value);
+    alert('URL limpa copiada! Cole na fonte Navegador do OBS Studio.');
+  }
+
+  window.addEventListener('keydown', e => {
+    if (!document.getElementById('auth-screen').classList.contains('unlocked') && !document.body.classList.contains('obs-clean')) return;
+    if (e.key === 'F2' || (e.ctrlKey && e.key === 'Enter')) { e.preventDefault(); pushToLive(); }
+    if (e.altKey && e.key === '1') { e.preventDefault(); setLayoutMode('both'); }
+    if (e.altKey && e.key === '2') { e.preventDefault(); setLayoutMode('screen-only'); }
+    if (e.altKey && e.key === '3') { e.preventDefault(); setLayoutMode('controls-only'); }
+    if (e.altKey && e.key.toLowerCase() === 'a') { e.preventDefault(); toggleAllDraftBlocks(true); }
+    if (e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); toggleAllDraftBlocks(false); }
+    if (e.altKey && e.key.toLowerCase() === 'r') { e.preventDefault(); toggleRemoteModal(true); }
+    if (e.key === 'Escape') toggleRemoteModal(false);
+  });
+
+  window.onload = function() {
+    const isObs = window.location.hash.toLowerCase().startsWith('#obs');
+    if (isObs) {
+      document.body.classList.add('obs-clean');
+    } else if (sessionStorage.getItem('zion_auth_ok') === '1') {
+      document.getElementById('auth-screen').classList.add('unlocked');
+    } else {
+      document.getElementById('auth-code-input').focus();
+    }
+
+    PALETTES.forEach((p, i) => document.getElementById('select-palette').add(new Option(p.name, i)));
+    PRESETS.forEach((pr, i) => document.getElementById('select-preset').add(new Option(pr.name, i)));
+    POS_OPTIONS.forEach(o => document.getElementById('pos-logo').add(new Option(o.label, o.val)));
+    populateFonts();
+    initPeerSystem();
+
+    const saved = localStorage.getItem('zion_midia_lower_web_state');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        lastLiveState = parsed;
+        if (!isObs) { populateEditorFromState(parsed); renderIntoCanvas('pvw-canvas', parsed, false); }
+        renderIntoCanvas('pgm-canvas', parsed, false);
+        clearDraftDirty();
+        resizeStages();
+        return;
+      } catch(e) {}
+    }
+
+    DEFAULT_AVISOS.forEach(a => addAvisoRow(a, false));
+    INITIAL_BLOCKS.forEach(b => addBlock(b.type, b, false));
+    pushToLive();
+    resizeStages();
+  };
+
+  syncChannel.onmessage = e => {
+    if (window.location.hash.toLowerCase().startsWith('#obs')) renderIntoCanvas('pgm-canvas', e.data, true);
+  };
+  window.addEventListener('storage', e => {
+    if (e.key === 'zion_midia_lower_web_state' && e.newValue && window.location.hash.toLowerCase().startsWith('#obs')) {
+      renderIntoCanvas('pgm-canvas', JSON.parse(e.newValue), true);
+    }
+  });
+</script>
+</body>
+</html>
