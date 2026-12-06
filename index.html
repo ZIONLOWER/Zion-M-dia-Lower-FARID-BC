@@ -34,79 +34,45 @@
     flex-direction: column;
   }
 
-  /* ================= ECRÃ DE BLOQUEIO (CÓDIGO DE ACESSO) ================= */
+  /* ================= ECRÃ DE BLOQUEIO ================= */
   #auth-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
+    position: fixed; inset: 0; z-index: 99999;
     background: radial-gradient(circle at top, #181d2a 0%, #090b10 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
   #auth-screen.unlocked { display: none !important; }
-
   .auth-card {
-    background: #141821;
-    border: 1px solid #2a3142;
-    border-radius: 16px;
-    padding: 32px 28px;
-    width: 100%;
-    max-width: 390px;
-    text-align: center;
+    background: #141821; border: 1px solid #2a3142; border-radius: 16px;
+    padding: 32px 28px 24px; width: 100%; max-width: 400px; text-align: center;
     box-shadow: 0 25px 60px rgba(0,0,0,0.75);
   }
   .auth-badge {
-    display: inline-block;
-    background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%);
-    color: #000;
-    font-weight: 900;
-    font-size: 12px;
-    padding: 5px 12px;
-    border-radius: 6px;
-    letter-spacing: 0.6px;
-    margin-bottom: 14px;
+    display: inline-block; background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%);
+    color: #000; font-weight: 900; font-size: 12px; padding: 5px 12px;
+    border-radius: 6px; letter-spacing: 0.6px; margin-bottom: 14px;
   }
   .auth-card h1 { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
   .auth-card p { color: #9ca3af; font-size: 12.5px; margin-bottom: 20px; }
   .auth-input {
-    width: 100%;
-    background: #0b0d12;
-    border: 1px solid #32394a;
-    color: #facc15;
-    font-size: 16px;
-    font-weight: 800;
-    text-align: center;
-    letter-spacing: 3px;
-    padding: 12px;
-    border-radius: 8px;
-    outline: none;
-    margin-bottom: 12px;
+    width: 100%; background: #0b0d12; border: 1px solid #32394a; color: #facc15;
+    font-size: 16px; font-weight: 800; text-align: center; letter-spacing: 3px;
+    padding: 12px; border-radius: 8px; outline: none; margin-bottom: 12px;
   }
   .auth-input:focus { border-color: #facc15; }
   .auth-btn {
-    width: 100%;
-    background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%);
-    color: #000;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 900;
-    cursor: pointer;
-    letter-spacing: 0.5px;
+    width: 100%; background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%);
+    color: #000; border: none; padding: 12px; border-radius: 8px;
+    font-size: 13px; font-weight: 900; cursor: pointer; letter-spacing: 0.5px;
   }
   .auth-btn:hover { filter: brightness(1.08); }
-  .auth-error {
-    color: #f87171;
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 10px;
-    min-height: 18px;
+  .auth-error { color: #f87171; font-size: 12px; font-weight: 700; margin-top: 10px; min-height: 18px; }
+  .auth-credit {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid #232938;
+    font-size: 11px; color: #9ca3af; line-height: 1.45;
   }
+  .auth-credit strong { color: #facc15; }
 
-  /* ================= MODOS DE LAYOUT ================= */
+  /* ================= MODO OBS LIMPO ================= */
   body.obs-clean { background: transparent !important; }
   body.obs-clean #auth-screen,
   body.obs-clean #zion-dock,
@@ -116,29 +82,27 @@
   body.obs-clean #remote-modal,
   body.obs-clean #pvw-monitor-box,
   body.obs-clean .monitor-label { display: none !important; }
-  body.obs-clean #top-stage-area { background: transparent !important; padding: 0 !important; }
-  body.obs-clean #pgm-frame { border: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important; }
+  body.obs-clean #top-stage-area { background: transparent !important; padding: 0 !important; display: flex !important; height: 100vh !important; }
+  body.obs-clean #pgm-monitor-box { display: flex !important; }
+  body.obs-clean #pgm-frame { border: none !important; box-shadow: none !important; border-radius: 0 !important; }
 
-  body.mode-screen-only #zion-dock,
-  body.mode-screen-only #resizer { display: none !important; }
-  body.mode-screen-only #top-stage-area { height: 100vh !important; flex: 1; }
-  body.mode-screen-only #float-view-bar { display: flex !important; }
-
-  body.mode-controls-only #top-stage-area,
-  body.mode-controls-only #resizer { display: none !important; }
-  body.mode-controls-only #zion-dock { height: 100vh !important; max-height: 100vh !important; flex: 1; }
+  body.obs-clean #pgm-frame.bg-transparent { background: transparent !important; background-image: none !important; }
+  body.obs-clean #pgm-frame.bg-green { background: #00b140 !important; }
+  body.obs-clean #pgm-frame.bg-blue  { background: #0047bb !important; }
+  body.obs-clean #pgm-frame.bg-black { background: #000000 !important; }
+  body.obs-clean #pgm-frame.bg-studio { background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%) !important; }
 
   #float-view-bar {
-    display: none; position: fixed; bottom: 14px; right: 16px; z-index: 10001; gap: 6px;
-    background: rgba(17, 20, 27, 0.92); border: 1px solid #374151; padding: 6px 10px;
+    display: none; position: fixed; bottom: 14px; right: 16px; z-index: 10001; gap: 6px; flex-wrap: wrap;
+    background: rgba(17, 20, 27, 0.94); border: 1px solid #374151; padding: 6px 10px;
     border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
   }
 
-  /* ================= 1. ÁREA SUPERIOR: DUAS TELAS (PVW + PGM) ================= */
+  /* ================= 1. ÁREA SUPERIOR: TELAS ================= */
   #top-stage-area {
     flex: 1; min-height: 180px; background: #0b0d12;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative; padding: 40px 14px 10px; overflow: hidden;
+    position: relative; padding: 46px 14px 10px; overflow: hidden;
   }
 
   #stage-hud {
@@ -156,7 +120,7 @@
   }
 
   #dual-monitors { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 100%; }
-  .monitor-box { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .monitor-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
   .monitor-label { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; padding: 2px 10px; border-radius: 4px; }
   .lbl-pvw { background: rgba(2, 132, 199, 0.22); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.5); }
   .lbl-pgm { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); }
@@ -176,51 +140,50 @@
   .stage-frame.bg-green { background: #00b140; }
   .stage-frame.bg-blue  { background: #0047bb; }
   .stage-frame.bg-black { background: #000000; }
+  .stage-frame.bg-studio { background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); }
 
   .overlay-canvas {
     width: 1920px; height: 1080px; position: absolute; top: 0; left: 0;
     transform-origin: top left; pointer-events: none; font-family: var(--font-main);
   }
 
-  /* ================= 10 TRANSIÇÕES DE ENTRADA E SAÍDA ================= */
+  /* TODOS OS ELEMENTOS ARRASTÁVEIS COM O RATO NA PRÉ-VISUALIZAÇÃO (PVW) */
+  #pvw-canvas .overlay-item,
+  #pvw-canvas .footer-ticker {
+    pointer-events: auto;
+    cursor: grab;
+    user-select: none;
+  }
+  #pvw-canvas .overlay-item:hover,
+  #pvw-canvas .footer-ticker:hover {
+    outline: 3px dashed #facc15;
+    outline-offset: 6px;
+  }
+  #pvw-canvas .dragging {
+    cursor: grabbing !important;
+    transition: none !important;
+    z-index: 999 !important;
+  }
+
+  /* ================= 10 TRANSIÇÕES INDIVIDUAIS ================= */
   .overlay-item, .footer-ticker {
     position: absolute;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease;
     opacity: 1;
   }
-  .trans-cut .overlay-item, .trans-cut .footer-ticker { transition: none !important; }
-  .trans-bounce .overlay-item, .trans-bounce .footer-ticker { transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease; }
+  .overlay-item.trans-cut, .footer-ticker.trans-cut { transition: none !important; }
+  .overlay-item.trans-bounce, .footer-ticker.trans-bounce { transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease; }
 
-  .trans-fade .hidden { opacity: 0 !important; }
-  .trans-slide-l .hidden { opacity: 0 !important; transform: translateX(-140px) !important; }
-  .trans-slide-r .hidden { opacity: 0 !important; transform: translateX(140px) !important; }
-  .trans-slide-b .hidden { opacity: 0 !important; transform: translateY(110px) !important; }
-  .trans-slide-t .hidden { opacity: 0 !important; transform: translateY(-110px) !important; }
-  .trans-zoom .hidden { opacity: 0 !important; transform: scale(0.65) !important; }
-  .trans-bounce .hidden { opacity: 0 !important; transform: scale(0.5) translateY(60px) !important; }
-  .trans-flip .hidden { opacity: 0 !important; transform: perspective(900px) rotateX(75deg) !important; }
-  .trans-blur .hidden { opacity: 0 !important; filter: blur(18px) !important; transform: scale(1.06) !important; }
-  .trans-cut .hidden { opacity: 0 !important; }
-
-  @keyframes animEnterFade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes animEnterSlideL { from { opacity: 0; transform: translateX(-80px); } to { opacity: 1; } }
-  @keyframes animEnterSlideR { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; } }
-  @keyframes animEnterSlideB { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; } }
-  @keyframes animEnterSlideT { from { opacity: 0; transform: translateY(-60px); } to { opacity: 1; } }
-  @keyframes animEnterZoom { from { opacity: 0; transform: scale(0.75); } to { opacity: 1; } }
-  @keyframes animEnterBounce { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.04); } 100% { transform: scale(1); } }
-  @keyframes animEnterFlip { from { opacity: 0; transform: perspective(900px) rotateX(-60deg); } to { opacity: 1; } }
-  @keyframes animEnterBlur { from { opacity: 0; filter: blur(16px); } to { opacity: 1; filter: blur(0); } }
-
-  .trans-fade .enter-fx { animation: animEnterFade 0.45s ease; }
-  .trans-slide-l .enter-fx { animation: animEnterSlideL 0.45s cubic-bezier(0.22,1,0.36,1); }
-  .trans-slide-r .enter-fx { animation: animEnterSlideR 0.45s cubic-bezier(0.22,1,0.36,1); }
-  .trans-slide-b .enter-fx { animation: animEnterSlideB 0.45s cubic-bezier(0.22,1,0.36,1); }
-  .trans-slide-t .enter-fx { animation: animEnterSlideT 0.45s cubic-bezier(0.22,1,0.36,1); }
-  .trans-zoom .enter-fx { animation: animEnterZoom 0.45s cubic-bezier(0.22,1,0.36,1); }
-  .trans-bounce .enter-fx { animation: animEnterBounce 0.6s cubic-bezier(0.34,1.56,0.64,1); }
-  .trans-flip .enter-fx { animation: animEnterFlip 0.5s ease; }
-  .trans-blur .enter-fx { animation: animEnterBlur 0.45s ease; }
+  .trans-fade.hidden { opacity: 0 !important; pointer-events: none !important; }
+  .trans-slide-l.hidden { opacity: 0 !important; transform: translateX(-140px) !important; pointer-events: none !important; }
+  .trans-slide-r.hidden { opacity: 0 !important; transform: translateX(140px) !important; pointer-events: none !important; }
+  .trans-slide-b.hidden { opacity: 0 !important; transform: translateY(110px) !important; pointer-events: none !important; }
+  .trans-slide-t.hidden { opacity: 0 !important; transform: translateY(-110px) !important; pointer-events: none !important; }
+  .trans-zoom.hidden { opacity: 0 !important; transform: scale(0.65) !important; pointer-events: none !important; }
+  .trans-bounce.hidden { opacity: 0 !important; transform: scale(0.5) translateY(60px) !important; pointer-events: none !important; }
+  .trans-flip.hidden { opacity: 0 !important; transform: perspective(900px) rotateX(75deg) !important; pointer-events: none !important; }
+  .trans-blur.hidden { opacity: 0 !important; filter: blur(18px) !important; transform: scale(1.06) !important; pointer-events: none !important; }
+  .trans-cut.hidden { opacity: 0 !important; pointer-events: none !important; }
 
   /* Posições */
   .pos-tl { top: 50px; left: 65px; } .pos-tc { top: 50px; left: 50%; transform: translateX(-50%); } .pos-tr { top: 50px; right: 65px; }
@@ -229,7 +192,7 @@
 
   /* Elementos Visuais */
   .isolated-logo { z-index: 60; }
-  .isolated-logo img { width: var(--logo-size); height: auto; max-height: 320px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.35)); }
+  .isolated-logo img { width: var(--logo-size); height: auto; max-height: 320px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.35)); pointer-events: none; }
 
   .highlight-box { display: flex; align-items: center; background: var(--bg-primary); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; z-index: 40; }
   .highlight-tag { background: var(--accent-grad); color: var(--text-on-accent); font-weight: 800; font-size: calc(14px * var(--font-scale)); padding: 12px 16px; letter-spacing: 1.4px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
@@ -253,7 +216,7 @@
 
   .qr-card { background: var(--bg-primary); border-radius: 12px; box-shadow: var(--shadow); display: flex; align-items: center; padding: 14px 18px; gap: 16px; border-left: 8px solid var(--accent); max-width: 580px; z-index: 35; }
   .qr-img-box { width: 110px; height: 110px; background: #fff; border-radius: 8px; padding: 6px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
-  .qr-img-box img, .qr-img-box canvas { width: 100%; height: 100%; object-fit: contain; }
+  .qr-img-box img, .qr-img-box canvas { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .qr-info { display: flex; flex-direction: column; gap: 5px; flex: 1; }
   .qr-badge { background: var(--accent-grad); color: var(--text-on-accent); font-size: calc(11px * var(--font-scale)); font-weight: 800; padding: 3px 8px; border-radius: 4px; align-self: flex-start; text-transform: uppercase; }
   .qr-title { font-size: calc(17px * var(--font-scale)); font-weight: 800; color: var(--text-main); }
@@ -289,12 +252,28 @@
   .zion-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
   .zion-badge-pro { background: linear-gradient(135deg, #ffd000 0%, #f59e0b 100%); color: #000; font-weight: 900; font-size: 11px; padding: 4px 10px; border-radius: 5px; }
 
-  .btn-take { background: #10b981; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 11.5px; font-weight: 900; cursor: pointer; transition: all 0.2s; }
+  .btn-take { background: #10b981; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 900; cursor: pointer; transition: all 0.2s; }
   .btn-take.has-pending { background: #f59e0b; color: #000; box-shadow: 0 0 14px rgba(245,158,11,0.65); animation: takePulse 1.2s infinite; }
   @keyframes takePulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
 
+  .btn-clear-all { background: #dc2626; color: #fff; border: none; padding: 6px 11px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .btn-clear-all:hover { background: #b91c1c; }
+
+  .btn-live-one {
+    background: #1f2937; color: #38bdf8; border: 1px solid #0284c7;
+    padding: 2px 8px; border-radius: 5px; font-size: 10px; font-weight: 800; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .btn-live-one:hover { background: #0284c7; color: #fff; }
+  .btn-live-one.on-air {
+    background: #dc2626; color: #fff; border-color: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+  }
+  .btn-live-one.on-air:hover { background: #b91c1c; }
+
   .btn-view { background: #222733; color: #d1d5db; border: 1px solid #374151; padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .btn-view:hover, .btn-view.active { background: #374151; color: #facc15; border-color: #facc15; }
+  .btn-view:disabled { opacity: 0.35; cursor: not-allowed; }
   .btn-remote { background: #4f46e5; color: #fff; border: none; padding: 5px 11px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; }
   .btn-remote:hover { background: #4338ca; }
   .btn-lock { background: #2c2026; color: #f87171; border: 1px solid #5c262d; padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -304,12 +283,29 @@
   .zion-obs-box input { background: transparent; border: none; color: #facc15; font-family: monospace; font-size: 11px; width: 135px; outline: none; }
   .btn-mini { background: #2563eb; color: #fff; border: none; padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
+  /* SELETOR DE MODO DE MOVIMENTO (FIXO vs RATO) EM CADA CARTÃO */
+  .move-mode-bar {
+    display: flex; gap: 4px; background: #0e1015; border: 1px solid #2b303e;
+    border-radius: 6px; padding: 2px;
+  }
+  .move-mode-btn {
+    flex: 1; background: transparent; color: #9ca3af; border: none;
+    padding: 4px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .move-mode-btn.active {
+    background: #2563eb; color: #fff;
+  }
+  .move-mode-btn.active.mode-mouse {
+    background: #d97706; color: #fff;
+  }
+
   .zion-body { padding: 10px 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
   .zion-top-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; }
   .zion-section-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: #161a23; border: 1px solid #252a36; border-radius: 8px; }
   .zion-section-bar h3 { font-size: 11.5px; font-weight: 800; color: #facc15; text-transform: uppercase; }
   .zion-add-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  .zion-dynamic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 10px; }
+  .zion-dynamic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 10px; }
 
   .zion-card { background: #181c24; border: 1px solid #272c38; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
   .zion-card.is-live { border-color: rgba(16, 185, 129, 0.5); }
@@ -318,12 +314,13 @@
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
   .is-live .dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
 
-  .sw-btn { background: #252a36; border: 1px solid #374151; color: #9ca3af; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .sw-btn { background: #252a36; border: 1px solid #374151; color: #9ca3af; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 800; cursor: pointer; }
   .sw-btn.active { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399; }
 
   .u-label { font-size: 10.5px; color: #9ca3af; font-weight: 600; display: block; margin-bottom: 2px; }
   .u-input, .u-select { width: 100%; background: #0e1015; border: 1px solid #2b303e; color: #f3f4f6; padding: 5px 8px; border-radius: 6px; font-size: 11.5px; outline: none; }
   .u-input:focus, .u-select:focus { border-color: #facc15; }
+  .f-trans { border-color: rgba(250, 204, 21, 0.45); color: #fde047; }
 
   .pts-editor-list { max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
   .pt-edit-row { display: flex; gap: 4px; align-items: center; }
@@ -338,7 +335,7 @@
   .shortcuts-bar { background: #0d1016; border-top: 1px solid #222733; padding: 5px 14px; font-size: 10.5px; color: #9ca3af; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .shortcuts-bar kbd { background: #1f2430; color: #facc15; padding: 1px 5px; border-radius: 4px; border: 1px solid #374151; font-family: monospace; font-weight: 700; }
 
-  /* ================= 3. MODAL CONTROLO REMOTO (SITE) ================= */
+  /* ================= 3. MODAL CONTROLO REMOTO ================= */
   #remote-modal { display: none; position: fixed; inset: 0; background: rgba(5, 7, 10, 0.88); backdrop-filter: blur(8px); z-index: 10050; align-items: center; justify-content: center; padding: 16px; }
   #remote-modal.open { display: flex; }
   .remote-box { background: #161a23; border: 1px solid #2e3444; border-radius: 14px; padding: 22px; max-width: 440px; width: 100%; color: #f3f4f6; text-align: center; }
@@ -348,7 +345,7 @@
 </head>
 <body>
 
-  <!-- ================= ECRÃ DE BLOQUEIO POR CÓDIGO ================= -->
+  <!-- ================= ECRÃ DE BLOQUEIO ================= -->
   <div id="auth-screen">
     <div class="auth-card">
       <span class="auth-badge">ZION MÍDIA LOWER</span>
@@ -357,81 +354,82 @@
       <input type="password" id="auth-code-input" class="auth-input" placeholder="••••••" onkeydown="if(event.key==='Enter') checkAccessCode()">
       <button class="auth-btn" onclick="checkAccessCode()">🔓 ENTRAR NO ESTÚDIO</button>
       <div id="auth-error-msg" class="auth-error"></div>
+      <div class="auth-credit">
+        Criado e desenvolvido por <strong>Farid Agimo</strong>,<br>mais conhecido por <strong>Farid BC</strong>
+      </div>
     </div>
   </div>
 
-  <!-- ================= 1. DUAS TELAS EM CIMA (PVW + PGM) ================= -->
+  <!-- ================= 1. ÁREA DE TELAS ================= -->
   <div id="top-stage-area">
     <div id="stage-hud">
       <div class="hud-group">
         <span id="p2p-status" class="hud-pill">📡 Chave: <strong id="hud-key-val">...</strong></span>
+        <button class="btn-view mbtn-dual active" onclick="setStageMonitorMode('dual')">◫ 2 Telas</button>
+        <button class="btn-view mbtn-pvw" onclick="setStageMonitorMode('pvw')">👁️ Só PVW</button>
+        <button class="btn-view mbtn-pgm" onclick="setStageMonitorMode('pgm')">🔴 Só PGM</button>
       </div>
       <div class="hud-group">
-        <select id="select-stage-bg" class="hud-select" onchange="changeStageBg(this.value)">
-          <option value="default">Fundo: Estúdio Escuro</option>
-          <option value="bg-transparent">Fundo: Transparente</option>
-          <option value="bg-green">Fundo: Chroma Key Verde</option>
-          <option value="bg-blue">Fundo: Chroma Key Azul</option>
-          <option value="bg-black">Fundo: Preto Puro</option>
-        </select>
         <label class="hud-select" style="display:inline-flex;align-items:center;gap:4px;">
-          🖼️ Foto Fundo
+          🖼️ Foto Fundo (Local)
           <input type="file" accept="image/*" style="display:none;" onchange="uploadStageBg(event)">
         </label>
-        <button class="btn-view" onclick="setLayoutMode('screen-only')">🖥️ Só Telas</button>
-        <button class="btn-view" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
+        <button class="btn-view lbtn-screen" onclick="setLayoutMode('screen-only')">🖥️ Só Telas</button>
+        <button class="btn-view lbtn-controls" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
       </div>
     </div>
 
     <div id="dual-monitors">
       <div class="monitor-box" id="pvw-monitor-box">
-        <span class="monitor-label lbl-pvw">👁️ PRÉ-VISUALIZAÇÃO (RASCUNHO)</span>
-        <div id="pvw-frame" class="stage-frame">
-          <div class="overlay-canvas trans-slide-l" id="pvw-canvas"></div>
+        <span class="monitor-label lbl-pvw">👁️ PRÉ-VISUALIZAÇÃO (Arraste qualquer bloco com o rato)</span>
+        <div id="pvw-frame" class="stage-frame bg-transparent">
+          <div class="overlay-canvas" id="pvw-canvas"></div>
         </div>
       </div>
 
       <div class="monitor-box" id="pgm-monitor-box">
         <span class="monitor-label lbl-pgm">🔴 PROGRAMA (NO AR — OBS)</span>
-        <div id="pgm-frame" class="stage-frame">
-          <div class="overlay-canvas trans-slide-l" id="pgm-canvas"></div>
+        <div id="pgm-frame" class="stage-frame bg-transparent">
+          <div class="overlay-canvas" id="pgm-canvas"></div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- BARRA FLUTUANTE QUANDO ESTÁ EM "SÓ TELAS" -->
   <div id="float-view-bar">
-    <button class="btn-view" onclick="setLayoutMode('both')">◫ Telas + Botões</button>
-    <button class="btn-view" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
+    <button class="btn-view mbtn-dual active" onclick="setStageMonitorMode('dual')">◫ 2 Telas</button>
+    <button class="btn-view mbtn-pvw" onclick="setStageMonitorMode('pvw')">👁️ Só PVW</button>
+    <button class="btn-view mbtn-pgm" onclick="setStageMonitorMode('pgm')">🔴 Só PGM</button>
+    <button class="btn-view lbtn-both" onclick="setLayoutMode('both')">◫ Telas + Botões</button>
+    <button class="btn-view lbtn-controls" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
   </div>
 
-  <!-- ================= 2. DIVISÓRIA ARRASTÁVEL ================= -->
+  <!-- ================= 2. DIVISÓRIA ================= -->
   <div id="resizer" title="Arraste para redimensionar as telas e os botões"></div>
 
-  <!-- ================= 3. OPÇÕES EM BAIXO ================= -->
+  <!-- ================= 3. PAINEL INFERIOR ================= -->
   <div id="zion-dock">
     <div class="zion-topbar">
       <div class="zion-brand">
         <span class="zion-badge-pro">ZION MÍDIA LOWER</span>
-        <button id="btn-take-live" class="btn-take" onclick="pushToLive()">🚀 EXIBIR NA LIVE (F2)</button>
-        <select id="select-transition" class="hud-select" style="border-color:#facc15;color:#facc15;" onchange="markDraftDirty()">
-          <option value="trans-slide-l">✨ Transição: Deslizar Esquerda</option>
-          <option value="trans-slide-r">✨ Transição: Deslizar Direita</option>
-          <option value="trans-slide-b">✨ Transição: Subir de Baixo</option>
-          <option value="trans-slide-t">✨ Transição: Descer de Cima</option>
-          <option value="trans-fade">✨ Transição: Fade Suave</option>
-          <option value="trans-zoom">✨ Transição: Zoom Suave</option>
-          <option value="trans-bounce">✨ Transição: Elástico (Bounce)</option>
-          <option value="trans-flip">✨ Transição: Giro 3D (Flip)</option>
-          <option value="trans-blur">✨ Transição: Desfoque (Blur)</option>
-          <option value="trans-cut">⚡ Transição: Corte Seco</option>
+        <button id="btn-take-live" class="btn-take" onclick="pushToLive()">🚀 EXIBIR TODAS (F2)</button>
+        <button class="btn-clear-all" onclick="clearAllLive()" title="Tirar todos os gráficos da Live">⏹️ TIRAR TODAS</button>
+        <button id="btn-undo" class="btn-view" onclick="undoState()" title="Desfazer (Ctrl+Z)" disabled>↩️ Desfazer</button>
+        <button id="btn-redo" class="btn-view" onclick="redoState()" title="Refazer (Ctrl+Shift+Z)" disabled>↪️ Refazer</button>
+        <select id="select-stage-bg" class="hud-select" style="border-color:#38bdf8;color:#38bdf8;font-weight:800;" onchange="changeStageBg(this.value)">
+          <option value="bg-transparent">🏁 Fundo OBS: Transparente</option>
+          <option value="bg-green">🟩 Fundo OBS: Chroma Key Verde</option>
+          <option value="bg-blue">🟦 Fundo OBS: Chroma Key Azul</option>
+          <option value="bg-black">⬛ Fundo OBS: Preto Puro</option>
+          <option value="bg-studio">🌌 Fundo OBS: Estúdio Escuro</option>
         </select>
         <button class="btn-remote" onclick="toggleRemoteModal(true)">📱 Remoto / QR</button>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <button id="vbtn-both" class="btn-view active" onclick="setLayoutMode('both')">◫ Ambas</button>
-        <button id="vbtn-screen" class="btn-view" onclick="setLayoutMode('screen-only')">🖥️ Só Telas</button>
-        <button id="vbtn-controls" class="btn-view" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
+        <button class="btn-view lbtn-both active" onclick="setLayoutMode('both')">◫ Ambas</button>
+        <button class="btn-view lbtn-screen" onclick="setLayoutMode('screen-only')">🖥️ Só Telas</button>
+        <button class="btn-view lbtn-controls" onclick="setLayoutMode('controls-only')">🎛️ Só Botões</button>
         <div class="zion-obs-box">
           <input id="obs-url-field" readonly>
           <button class="btn-mini" onclick="copyObsUrl()">📋 OBS</button>
@@ -444,26 +442,34 @@
       <div class="zion-top-controls">
         <div class="zion-card">
           <div class="zion-card-head"><span class="zion-card-title">🎨 Paleta (30) & Presets (30)</span></div>
-          <select id="select-palette" class="u-select" onchange="markDraftDirty()"></select>
+          <select id="select-palette" class="u-select" onchange="markDraftDirty(true)"></select>
           <select id="select-preset" class="u-select" onchange="applyPresetToDraft(this.value)"></select>
           <div style="display:flex; gap:5px; margin-top:2px;">
-            <button class="btn-mini" style="flex:1;background:#10b981;" onclick="toggleAllDraftBlocks(true)">Tudo ON</button>
-            <button class="btn-mini" style="flex:1;background:#ef4444;" onclick="toggleAllDraftBlocks(false)">Tudo OFF</button>
+            <button class="btn-mini" style="flex:1;background:#10b981;" onclick="toggleAllDraftBlocks(true)">Rascunho ON</button>
+            <button class="btn-mini" style="flex:1;background:#ef4444;" onclick="toggleAllDraftBlocks(false)">Rascunho OFF</button>
           </div>
         </div>
 
         <div class="zion-card">
           <div class="zion-card-head">
-            <span class="zion-card-title">📢 Avisos (Rodapé Rolante)</span>
-            <button id="sw-footer" class="sw-btn active" onclick="toggleDraftSwitch(this)">ON</button>
+            <span class="zion-card-title">📢 Avisos (Rodapé)</span>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button id="live-btn-footer" class="btn-live-one" onclick="toggleSingleLive('footer')" title="Exibir ou tirar só os Avisos na Live">▶ EXIBIR</button>
+              <button id="sw-footer" class="sw-btn active" onclick="toggleDraftSwitch(this)" title="Pré-visualização">ON</button>
+            </div>
+          </div>
+          <div class="move-mode-bar">
+            <button id="mv-footer-fixed" class="move-mode-btn active" onclick="setElementMoveMode('footer', 'fixed')">📌 Fixo</button>
+            <button id="mv-footer-mouse" class="move-mode-btn mode-mouse" onclick="setElementMoveMode('footer', 'mouse')">🖱️ Mover c/ Rato</button>
           </div>
           <div style="display:flex; gap:4px;">
-            <select id="in-ft-mode" class="u-select" style="flex:1.2;" onchange="markDraftDirty()">
+            <select id="in-ft-mode" class="u-select" style="flex:1;" onchange="setElementMoveMode('footer', 'fixed')">
               <option value="mode-floating">Flutuante</option>
               <option value="mode-full">Inteiro (Base)</option>
             </select>
-            <input class="u-input" id="in-ft-label" value="AVISOS" style="flex:1;" placeholder="Etiqueta" oninput="markDraftDirty()">
+            <select id="trans-footer" class="u-select f-trans" style="flex:1.1;" onchange="markDraftDirty(true)"></select>
           </div>
+          <input class="u-input" id="in-ft-label" value="AVISOS" placeholder="Etiqueta" oninput="markDraftDirty()">
           <div id="avisos-editor-list" class="pts-editor-list"></div>
           <button class="btn-add-item" onclick="addAvisoRow('')">+ Adicionar Aviso</button>
         </div>
@@ -480,15 +486,23 @@
 
         <div id="card-logo" class="zion-card">
           <div class="zion-card-head">
-            <span class="zion-card-title"><span class="dot"></span> Logótipo Isolado</span>
-            <button id="sw-logo" class="sw-btn" onclick="toggleDraftSwitch(this, 'card-logo')">OFF</button>
+            <span class="zion-card-title"><span class="dot"></span> Logótipo</span>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button id="live-btn-logo" class="btn-live-one" onclick="toggleSingleLive('logo')" title="Exibir ou tirar só o Logótipo na Live">▶ EXIBIR</button>
+              <button id="sw-logo" class="sw-btn" onclick="toggleDraftSwitch(this, 'card-logo')" title="Pré-visualização">OFF</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <label class="u-upload" style="flex:1;">
-              📂 Subir Logo
-              <input type="file" accept="image/*" style="display:none;" onchange="uploadLogoDraft(event)">
-            </label>
-            <select id="pos-logo" class="u-select" style="width:110px;" onchange="markDraftDirty()"></select>
+          <div class="move-mode-bar">
+            <button id="mv-logo-fixed" class="move-mode-btn active" onclick="setElementMoveMode('logo', 'fixed')">📌 Fixo</button>
+            <button id="mv-logo-mouse" class="move-mode-btn mode-mouse" onclick="setElementMoveMode('logo', 'mouse')">🖱️ Mover c/ Rato</button>
+          </div>
+          <label class="u-upload">
+            📂 Subir Logo
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadLogoDraft(event)">
+          </label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            <select id="pos-logo" class="u-select" onchange="setElementMoveMode('logo', 'fixed')"></select>
+            <select id="trans-logo" class="u-select f-trans" onchange="markDraftDirty(true)"></select>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <span class="u-label" style="margin:0; white-space:nowrap;">Tam: <strong style="color:#facc15;"><span id="logo-size-val">115</span>px</strong></span>
@@ -498,7 +512,7 @@
       </div>
 
       <div class="zion-section-bar">
-        <h3>➕ Adicionar Blocos (Aparece na Pré-visualização — clique em EXIBIR para ir ao ar)</h3>
+        <h3>➕ Blocos (Escolha 📌 Fixo ou 🖱️ Mover c/ Rato em cada bloco)</h3>
         <div class="zion-add-btns">
           <button class="btn-add-item" onclick="addBlock('tarja')">+ Tarja Principal</button>
           <button class="btn-add-item" onclick="addBlock('points')">+ Bloco de Pontos</button>
@@ -513,12 +527,12 @@
 
     <div class="shortcuts-bar">
       <span>⌨️ <strong>Atalhos:</strong></span>
-      <span><kbd>F2</kbd> / <kbd>Ctrl+Enter</kbd> Exibir na Live</span>
+      <span><kbd>Ctrl+Z</kbd> Desfazer</span>
+      <span><kbd>Ctrl+Shift+Z</kbd> Refazer</span>
+      <span><kbd>F2</kbd> Exibir Todas</span>
       <span><kbd>Alt+1</kbd> Ambas</span>
       <span><kbd>Alt+2</kbd> Só Telas</span>
       <span><kbd>Alt+3</kbd> Só Botões</span>
-      <span><kbd>Alt+A</kbd> Tudo ON</span>
-      <span><kbd>Alt+Z</kbd> Tudo OFF</span>
       <span><kbd>Alt+R</kbd> Remoto/QR</span>
     </div>
   </div>
@@ -549,8 +563,6 @@
   </div>
 
 <script>
-  /* ================= 🔐 CONFIGURAÇÃO DO CÓDIGO DE ACESSO ================= */
-  // MUDE AQUI O SEU CÓDIGO SECRETO (Ex: "ZION2026" ou "123456")
   const ACCESS_CODE = "ZION2026";
 
   function checkAccessCode() {
@@ -574,8 +586,132 @@
     document.getElementById('auth-screen').classList.remove('unlocked');
   }
 
-  /* ================= 0. ESCALAMENTO DAS DUAS TELAS ================= */
+  /* ================= HISTÓRICO: DESFAZER (CTRL+Z) E REFAZER (CTRL+SHIFT+Z) ================= */
+  let historyStack = [];
+  let historyIndex = -1;
+  let isRestoringHistory = false;
+  let historyTimer = null;
+
+  function updateUndoRedoButtons() {
+    const u = document.getElementById('btn-undo');
+    const r = document.getElementById('btn-redo');
+    if (u) u.disabled = historyIndex <= 0;
+    if (r) r.disabled = historyIndex >= historyStack.length - 1;
+  }
+
+  function pushHistorySnapshot() {
+    if (isRestoringHistory || document.body.classList.contains('obs-clean')) return;
+    const snap = JSON.stringify(collectDraftState());
+    if (historyIndex >= 0 && historyStack[historyIndex] === snap) return;
+    historyStack = historyStack.slice(0, historyIndex + 1);
+    historyStack.push(snap);
+    if (historyStack.length > 60) historyStack.shift();
+    historyIndex = historyStack.length - 1;
+    updateUndoRedoButtons();
+  }
+
+  function scheduleHistory(immediate = false) {
+    if (isRestoringHistory) return;
+    clearTimeout(historyTimer);
+    if (immediate) pushHistorySnapshot();
+    else historyTimer = setTimeout(pushHistorySnapshot, 350);
+  }
+
+  function undoState() {
+    if (historyIndex <= 0) return;
+    clearTimeout(historyTimer);
+    historyIndex--;
+    restoreFromHistory();
+  }
+
+  function redoState() {
+    if (historyIndex >= historyStack.length - 1) return;
+    clearTimeout(historyTimer);
+    historyIndex++;
+    restoreFromHistory();
+  }
+
+  function restoreFromHistory() {
+    isRestoringHistory = true;
+    try {
+      const state = JSON.parse(historyStack[historyIndex]);
+      populateEditorFromState(state);
+      applyFrameBgClass('pvw-frame', state.stageBg);
+      renderIntoCanvas('pvw-canvas', state);
+      updateLiveButtonIndicators();
+      const btn = document.getElementById('btn-take-live');
+      btn.classList.add('has-pending');
+      btn.textContent = '🚀 EXIBIR TODAS (PENDENTE • F2)';
+    } finally {
+      isRestoringHistory = false;
+      updateUndoRedoButtons();
+    }
+  }
+
+  /* ================= CONTROLO DIRETO DE TELAS E LAYOUT ================= */
   let lastLiveState = null;
+  let stageMonitorMode = 'dual';
+  let currentLayoutMode = 'both';
+  let savedDockHeight = '50vh';
+  let currentStageScale = 0.4;
+
+  function setStageMonitorMode(mode) {
+    stageMonitorMode = mode;
+    const pvwBox = document.getElementById('pvw-monitor-box');
+    const pgmBox = document.getElementById('pgm-monitor-box');
+
+    if (mode === 'pvw') {
+      pvwBox.style.display = 'flex';
+      pgmBox.style.display = 'none';
+    } else if (mode === 'pgm') {
+      pvwBox.style.display = 'none';
+      pgmBox.style.display = 'flex';
+    } else {
+      pvwBox.style.display = 'flex';
+      pgmBox.style.display = 'flex';
+    }
+
+    document.querySelectorAll('.mbtn-dual').forEach(b => b.classList.toggle('active', mode === 'dual'));
+    document.querySelectorAll('.mbtn-pvw').forEach(b => b.classList.toggle('active', mode === 'pvw'));
+    document.querySelectorAll('.mbtn-pgm').forEach(b => b.classList.toggle('active', mode === 'pgm'));
+
+    requestAnimationFrame(resizeStages);
+  }
+
+  function setLayoutMode(mode) {
+    currentLayoutMode = mode;
+    const topArea = document.getElementById('top-stage-area');
+    const resizerEl = document.getElementById('resizer');
+    const dockEl = document.getElementById('zion-dock');
+    const floatBar = document.getElementById('float-view-bar');
+
+    if (mode === 'screen-only') {
+      topArea.style.display = 'flex';
+      topArea.style.height = '100vh';
+      resizerEl.style.display = 'none';
+      dockEl.style.display = 'none';
+      floatBar.style.display = 'flex';
+    } else if (mode === 'controls-only') {
+      topArea.style.display = 'none';
+      resizerEl.style.display = 'none';
+      dockEl.style.display = 'flex';
+      dockEl.style.height = '100vh';
+      floatBar.style.display = 'none';
+    } else {
+      topArea.style.display = 'flex';
+      topArea.style.height = '';
+      resizerEl.style.display = 'flex';
+      dockEl.style.display = 'flex';
+      dockEl.style.height = savedDockHeight;
+      floatBar.style.display = 'none';
+    }
+
+    document.querySelectorAll('.lbtn-both').forEach(b => b.classList.toggle('active', mode === 'both'));
+    document.querySelectorAll('.lbtn-screen').forEach(b => b.classList.toggle('active', mode === 'screen-only'));
+    document.querySelectorAll('.lbtn-controls').forEach(b => b.classList.toggle('active', mode === 'controls-only'));
+
+    requestAnimationFrame(resizeStages);
+  }
 
   function resizeStages() {
     const area = document.getElementById('top-stage-area');
@@ -591,10 +727,13 @@
       return;
     }
 
+    if (currentLayoutMode === 'controls-only') return;
+
     const availW = Math.max(200, area.clientWidth - 44);
-    const availH = Math.max(120, area.clientHeight - 76);
-    const eachW = (availW - 14) / 2;
+    const availH = Math.max(120, area.clientHeight - 82);
+    const eachW = (stageMonitorMode === 'dual') ? (availW - 16) / 2 : availW;
     const scale = Math.min(eachW / 1920, availH / 1080);
+    currentStageScale = scale;
 
     ['pvw', 'pgm'].forEach(prefix => {
       const f = document.getElementById(prefix + '-frame');
@@ -606,22 +745,17 @@
   }
   window.addEventListener('resize', resizeStages);
 
-  function setLayoutMode(mode) {
-    document.body.classList.remove('mode-screen-only', 'mode-controls-only');
-    ['vbtn-both', 'vbtn-screen', 'vbtn-controls'].forEach(id => document.getElementById(id)?.classList.remove('active'));
-    if (mode === 'screen-only') { document.body.classList.add('mode-screen-only'); document.getElementById('vbtn-screen')?.classList.add('active'); }
-    else if (mode === 'controls-only') { document.body.classList.add('mode-controls-only'); document.getElementById('vbtn-controls')?.classList.add('active'); }
-    else { document.getElementById('vbtn-both')?.classList.add('active'); }
-    setTimeout(resizeStages, 20);
+  function applyFrameBgClass(frameId, bgVal) {
+    const f = document.getElementById(frameId);
+    if (!f) return;
+    f.classList.remove('bg-transparent', 'bg-green', 'bg-blue', 'bg-black', 'bg-studio');
+    f.style.backgroundImage = '';
+    f.classList.add(bgVal || 'bg-transparent');
   }
 
   function changeStageBg(val) {
-    ['pvw-frame', 'pgm-frame'].forEach(id => {
-      const f = document.getElementById(id);
-      f.classList.remove('bg-transparent', 'bg-green', 'bg-blue', 'bg-black');
-      f.style.backgroundImage = '';
-      if (val !== 'default') f.classList.add(val);
-    });
+    applyFrameBgClass('pvw-frame', val);
+    markDraftDirty(true);
   }
 
   function uploadStageBg(e) {
@@ -630,7 +764,7 @@
     r.onload = ev => {
       ['pvw-frame', 'pgm-frame'].forEach(id => {
         const f = document.getElementById(id);
-        f.classList.remove('bg-transparent', 'bg-green', 'bg-blue', 'bg-black');
+        f.classList.remove('bg-transparent', 'bg-green', 'bg-blue', 'bg-black', 'bg-studio');
         f.style.backgroundImage = `url('${ev.target.result}')`;
       });
     };
@@ -639,16 +773,124 @@
 
   const resizer = document.getElementById('resizer');
   const dock = document.getElementById('zion-dock');
-  let isDragging = false;
-  resizer.addEventListener('mousedown', () => { isDragging = true; document.body.style.cursor = 'row-resize'; });
+  let isDraggingResizer = false;
+  resizer.addEventListener('mousedown', () => { isDraggingResizer = true; document.body.style.cursor = 'row-resize'; });
   window.addEventListener('mousemove', e => {
-    if (!isDragging) return;
+    if (!isDraggingResizer) return;
     const newH = window.innerHeight - e.clientY;
-    if (newH >= 150 && newH <= window.innerHeight - 160) { dock.style.height = newH + 'px'; resizeStages(); }
+    if (newH >= 150 && newH <= window.innerHeight - 160) {
+      savedDockHeight = newH + 'px';
+      dock.style.height = savedDockHeight;
+      resizeStages();
+    }
   });
-  window.addEventListener('mouseup', () => { isDragging = false; document.body.style.cursor = ''; });
+  window.addEventListener('mouseup', () => { isDraggingResizer = false; document.body.style.cursor = ''; });
 
-  /* ================= 1. CONTROLO REMOTO P2P ================= */
+  /* ================= DUAS OPÇÕES DE MOVER (📌 FIXO vs 🖱️ RATO) ================= */
+  let draftLogoDataUrl = '';
+  let draftLogoCustomPos = null;
+  let draftFooterCustomPos = null;
+  let draftBlockCustomPos = {};
+  let dragTarget = null;
+
+  function updateMoveModeUI(type, id = null) {
+    if (type === 'logo') {
+      const isMouse = !!draftLogoCustomPos;
+      document.getElementById('mv-logo-fixed')?.classList.toggle('active', !isMouse);
+      document.getElementById('mv-logo-mouse')?.classList.toggle('active', isMouse);
+    } else if (type === 'footer') {
+      const isMouse = !!draftFooterCustomPos;
+      document.getElementById('mv-footer-fixed')?.classList.toggle('active', !isMouse);
+      document.getElementById('mv-footer-mouse')?.classList.toggle('active', isMouse);
+    } else if (type === 'block' && id) {
+      const card = document.querySelector(`.blk-card[data-id="${id}"]`);
+      if (!card) return;
+      const isMouse = !!draftBlockCustomPos[id];
+      card.querySelector('.mv-blk-fixed')?.classList.toggle('active', !isMouse);
+      card.querySelector('.mv-blk-mouse')?.classList.toggle('active', isMouse);
+    }
+  }
+
+  function getCurrentElementCoordsInPvw(type, id = null) {
+    const canvas = document.getElementById('pvw-canvas');
+    let el = null;
+    if (type === 'logo') el = canvas.querySelector('.isolated-logo');
+    else if (type === 'footer') el = canvas.querySelector('.footer-ticker');
+    else if (type === 'block' && id) el = canvas.querySelector(`[data-id="${id}"]`);
+    if (!el) return { x: 100, y: 100 };
+    const cRect = canvas.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1800, Math.round((eRect.left - cRect.left) / currentStageScale))),
+      y: Math.max(0, Math.min(1000, Math.round((eRect.top - cRect.top) / currentStageScale)))
+    };
+  }
+
+  function setElementMoveMode(type, mode, id = null) {
+    if (mode === 'fixed') {
+      if (type === 'logo') draftLogoCustomPos = null;
+      else if (type === 'footer') draftFooterCustomPos = null;
+      else if (type === 'block' && id) delete draftBlockCustomPos[id];
+    } else {
+      const coords = getCurrentElementCoordsInPvw(type, id);
+      if (type === 'logo' && !draftLogoCustomPos) draftLogoCustomPos = coords;
+      else if (type === 'footer' && !draftFooterCustomPos) draftFooterCustomPos = coords;
+      else if (type === 'block' && id && !draftBlockCustomPos[id]) draftBlockCustomPos[id] = coords;
+    }
+    updateMoveModeUI(type, id);
+    markDraftDirty(true);
+  }
+
+  function attachDragHandler(el, type, id = null) {
+    if (el.dataset.dragBound === '1') return;
+    el.dataset.dragBound = '1';
+    el.addEventListener('mousedown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const canvas = document.getElementById('pvw-canvas');
+      const cRect = canvas.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      const currentX = (eRect.left - cRect.left) / currentStageScale;
+      const currentY = (eRect.top - cRect.top) / currentStageScale;
+      el.classList.add('dragging');
+      dragTarget = { el, type, id, mouseX: e.clientX, mouseY: e.clientY, startX: currentX, startY: currentY };
+    });
+  }
+
+  window.addEventListener('mousemove', e => {
+    if (!dragTarget) return;
+    const dx = (e.clientX - dragTarget.mouseX) / currentStageScale;
+    const dy = (e.clientY - dragTarget.mouseY) / currentStageScale;
+    const nx = Math.max(-200, Math.min(1880, Math.round(dragTarget.startX + dx)));
+    const ny = Math.max(0, Math.min(1040, Math.round(dragTarget.startY + dy)));
+
+    const posObj = { x: nx, y: ny };
+    if (dragTarget.type === 'logo') draftLogoCustomPos = posObj;
+    else if (dragTarget.type === 'footer') draftFooterCustomPos = posObj;
+    else if (dragTarget.type === 'block' && dragTarget.id) draftBlockCustomPos[dragTarget.id] = posObj;
+
+    updateMoveModeUI(dragTarget.type, dragTarget.id);
+
+    const el = dragTarget.el;
+    el.classList.remove('pos-tl','pos-tc','pos-tr','pos-ml','pos-mr','pos-bl','pos-bc','pos-br');
+    el.style.left = nx + 'px';
+    el.style.top = ny + 'px';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    if (dragTarget.type === 'footer') {
+      const fMode = document.getElementById('in-ft-mode').value;
+      el.style.width = (fMode === 'mode-full') ? '1920px' : '1790px';
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!dragTarget) return;
+    dragTarget.el.classList.remove('dragging');
+    dragTarget = null;
+    markDraftDirty(true);
+  });
+
+  /* ================= CONTROLO REMOTO P2P ================= */
   let peer = null, hostConns = [], clientConn = null, myKey = '';
 
   function initPeerSystem() {
@@ -688,9 +930,10 @@
       conn.on('open', () => { if (lastLiveState) conn.send(lastLiveState); });
       conn.on('data', state => {
         lastLiveState = state;
-        renderIntoCanvas('pgm-canvas', state, true);
+        renderIntoCanvas('pgm-canvas', state);
         populateEditorFromState(state);
-        renderIntoCanvas('pvw-canvas', state, false);
+        renderIntoCanvas('pvw-canvas', state);
+        updateLiveButtonIndicators();
         localStorage.setItem('zion_midia_lower_web_state', JSON.stringify(state));
         syncChannel.postMessage(state);
         hostConns.forEach(c => { if (c !== conn && c.open) c.send(state); });
@@ -704,7 +947,7 @@
     peer = new Peer();
     peer.on('open', () => {
       const conn = peer.connect('zml-host-' + key);
-      conn.on('data', state => renderIntoCanvas('pgm-canvas', state, true));
+      conn.on('data', state => renderIntoCanvas('pgm-canvas', state));
     });
   }
 
@@ -718,8 +961,9 @@
       clientConn.on('data', state => {
         lastLiveState = state;
         populateEditorFromState(state);
-        renderIntoCanvas('pvw-canvas', state, false);
-        renderIntoCanvas('pgm-canvas', state, true);
+        renderIntoCanvas('pvw-canvas', state);
+        renderIntoCanvas('pgm-canvas', state);
+        updateLiveButtonIndicators();
         clearDraftDirty();
       });
     });
@@ -739,7 +983,24 @@
     alert('Link remoto copiado!');
   }
 
-  /* ================= 2. 180+ FONTES, 30 PALETAS E 30 PRESETS ================= */
+  /* ================= TRANSIÇÕES, FONTES, PALETAS E PRESETS ================= */
+  const TRANS_OPTIONS = [
+    { val: "trans-slide-l", label: "✨ Deslizar Esquerda" },
+    { val: "trans-slide-r", label: "✨ Deslizar Direita" },
+    { val: "trans-slide-b", label: "✨ Subir de Baixo" },
+    { val: "trans-slide-t", label: "✨ Descer de Cima" },
+    { val: "trans-fade",    label: "✨ Fade Suave" },
+    { val: "trans-zoom",    label: "✨ Zoom Suave" },
+    { val: "trans-bounce",  label: "✨ Elástico (Bounce)" },
+    { val: "trans-flip",    label: "✨ Giro 3D (Flip)" },
+    { val: "trans-blur",    label: "✨ Desfoque (Blur)" },
+    { val: "trans-cut",     label: "⚡ Corte Seco" }
+  ];
+
+  function transOptionsHtml(sel = 'trans-slide-l') {
+    return TRANS_OPTIONS.map(o => `<option value="${o.val}" ${o.val === sel ? 'selected' : ''}>${o.label}</option>`).join('');
+  }
+
   const LOCAL_FONTS = [
     { name: "⭐ Sharp Sans (Local + Fallback)", css: "'Sharp Sans', 'Plus Jakarta Sans', 'Outfit', sans-serif", gf: "Plus Jakarta Sans" },
     { name: "⭐ Sharp Sans Display No1 (Local)", css: "'Sharp Sans Display No1', 'Sharp Sans', 'Outfit', sans-serif", gf: "Outfit" },
@@ -796,7 +1057,7 @@
   function onDraftFontChange(css) {
     const m = ALL_FONTS.find(f => f.css === css);
     if (m && m.gf) loadGoogleFont(m.gf);
-    markDraftDirty();
+    markDraftDirty(true);
   }
 
   const POS_OPTIONS = [
@@ -871,9 +1132,8 @@
     { name: "30. Bênção Apostólica", ltT: "Bênção Apostólica", ltB: "Encerramento", ltS: "Graça e Paz • Nm 6:24", hlT: "BÊNÇÃO", hlX: "Encerramento" }
   ];
 
-  /* ================= 3. AVISOS, BLOCOS E RENDERIZADOR DUAL ================= */
+  /* ================= AVISOS, BLOCOS E RENDERIZADOR INTELIGENTE ================= */
   const syncChannel = new BroadcastChannel('zion_midia_lower_web_v1');
-  let draftLogoDataUrl = '';
 
   const DEFAULT_AVISOS = [
     "Seja bem-vindo à nossa transmissão ao vivo!",
@@ -882,63 +1142,84 @@
   ];
 
   const INITIAL_BLOCKS = [
-    { type: 'tarja', id: 'b1', pos: 'pos-bl', visible: true, title: 'Pr. João Silva', badge: 'Palavra', sub: 'Tema: Fé Inabalável • Marcos 4:35' },
-    { type: 'points', id: 'b2', pos: 'pos-mr', visible: true, title: 'Pontos da Mensagem', items: [
+    { type: 'tarja', id: 'b1', pos: 'pos-bl', trans: 'trans-slide-l', visible: true, title: 'Pr. João Silva', badge: 'Palavra', sub: 'Tema: Fé Inabalável • Marcos 4:35' },
+    { type: 'points', id: 'b2', pos: 'pos-mr', trans: 'trans-slide-r', visible: true, title: 'Pontos da Mensagem', items: [
       { num: '1', text: 'A fé que vence as tempestades' },
       { num: '2', text: 'O poder da oração perseverante' },
       { num: '3', text: 'Vivendo as promessas de Deus' },
       { num: '4', text: '' }, { num: '5', text: '' }, { num: '6', text: '' }, { num: '7', text: '' }, { num: '8', text: '' }
     ]},
-    { type: 'payment', id: 'b3', pos: 'pos-br', visible: true, title: 'Formas de Contribuição', mpesa: '84 000 0000', emola: '87 000 0000', bim: '0001 0000 00000000000 00', pix: 'igreja@email.com', holder: 'Titular: Igreja Evangélica Exemplo', qrCustom: '' },
-    { type: 'highlight', id: 'b4', pos: 'pos-tl', visible: true, tag: 'AO VIVO', text: 'Culto de Celebração e Adoração' },
-    { type: 'theme', id: 'b5', pos: 'pos-tr', visible: true, side: 'SÉRIE', title: 'Ano da Colheita Abundante', verse: 'Gálatas 6:9 • Não nos cansemos' }
+    { type: 'payment', id: 'b3', pos: 'pos-br', trans: 'trans-zoom', visible: true, title: 'Formas de Contribuição', mpesa: '84 000 0000', emola: '87 000 0000', bim: '0001 0000 00000000000 00', pix: 'igreja@email.com', holder: 'Titular: Igreja Evangélica Exemplo', qrCustom: '' },
+    { type: 'highlight', id: 'b4', pos: 'pos-tl', trans: 'trans-slide-t', visible: true, tag: 'AO VIVO', text: 'Culto de Celebração e Adoração' },
+    { type: 'theme', id: 'b5', pos: 'pos-tr', trans: 'trans-fade', visible: true, side: 'SÉRIE', title: 'Ano da Colheita Abundante', verse: 'Gálatas 6:9 • Não nos cansemos' }
   ];
 
   function addAvisoRow(textVal = '', isUser = true) {
     const list = document.getElementById('avisos-editor-list');
     const row = document.createElement('div');
     row.className = 'pt-edit-row';
-    row.innerHTML = `<input class="u-input aviso-txt-input" value="${textVal}" placeholder="Digite o aviso..." oninput="markDraftDirty()"><button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty();">✕</button>`;
+    row.innerHTML = `<input class="u-input aviso-txt-input" value="${textVal}" placeholder="Digite o aviso..." oninput="markDraftDirty()"><button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty(true);">✕</button>`;
     list.appendChild(row);
-    if (isUser) markDraftDirty();
+    if (isUser) markDraftDirty(true);
   }
 
   function getAvisosFromEditor() {
     return Array.from(document.querySelectorAll('#avisos-editor-list .aviso-txt-input')).map(i => i.value);
   }
 
-  function markDraftDirty() {
+  function markDraftDirty(immediateHistory = false) {
     const btn = document.getElementById('btn-take-live');
     btn.classList.add('has-pending');
-    btn.textContent = '🚀 EXIBIR NA LIVE (PENDENTE • F2)';
-    renderIntoCanvas('pvw-canvas', collectDraftState(), false);
+    btn.textContent = '🚀 EXIBIR TODAS (PENDENTE • F2)';
+    const draft = collectDraftState();
+    applyFrameBgClass('pvw-frame', draft.stageBg);
+    renderIntoCanvas('pvw-canvas', draft);
+    scheduleHistory(immediateHistory);
   }
 
   function clearDraftDirty() {
     const btn = document.getElementById('btn-take-live');
     btn.classList.remove('has-pending');
-    btn.textContent = '✅ EXIBIR NA LIVE (NO AR • F2)';
+    btn.textContent = '🚀 EXIBIR TODAS (F2)';
   }
 
   function posOptionsHtml(sel) {
     return POS_OPTIONS.map(o => `<option value="${o.val}" ${o.val === sel ? 'selected' : ''}>${o.label}</option>`).join('');
   }
 
+  function onBlockPosDropdownChange(selectEl) {
+    const id = selectEl.closest('.blk-card').dataset.id;
+    setElementMoveMode('block', 'fixed', id);
+  }
+
   function addBlock(type, data = null, isUserAction = true) {
     const grid = document.getElementById('blocks-editor-grid');
     const id = (data && data.id) || ('blk_' + Date.now() + '_' + Math.floor(Math.random()*999));
+    if (data && data.customPos) draftBlockCustomPos[id] = data.customPos;
+    const isMouse = !!draftBlockCustomPos[id];
+
     const card = document.createElement('div');
     const isVis = data ? data.visible : true;
     card.className = 'zion-card blk-card' + (isVis ? ' is-live' : '');
     card.dataset.id = id;
     card.dataset.type = type;
 
+    const moveBarHtml = `
+      <div class="move-mode-bar">
+        <button class="move-mode-btn mv-blk-fixed ${!isMouse ? 'active' : ''}" onclick="setElementMoveMode('block', 'fixed', '${id}')">📌 Fixo</button>
+        <button class="move-mode-btn mode-mouse mv-blk-mouse ${isMouse ? 'active' : ''}" onclick="setElementMoveMode('block', 'mouse', '${id}')">🖱️ Mover c/ Rato</button>
+      </div>`;
+
     let labelName = '', bodyHtml = '';
     if (type === 'tarja') {
       labelName = '🏷️ Tarja Principal';
-      const d = data || { pos: 'pos-bl', title: 'Novo Orador / Cantor', badge: 'Etiqueta', sub: 'Subtítulo ou Versículo' };
+      const d = data || { pos: 'pos-bl', trans: 'trans-slide-l', title: 'Novo Orador / Cantor', badge: 'Etiqueta', sub: 'Subtítulo ou Versículo' };
       bodyHtml = `
-        <select class="u-select f-pos" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+        ${moveBarHtml}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <select class="u-select f-pos" onchange="onBlockPosDropdownChange(this)">${posOptionsHtml(d.pos)}</select>
+          <select class="u-select f-trans" onchange="markDraftDirty(true)">${transOptionsHtml(d.trans || 'trans-slide-l')}</select>
+        </div>
         <input class="u-input f-title" value="${d.title}" placeholder="Título Principal" oninput="markDraftDirty()">
         <div style="display:grid;grid-template-columns:1fr 1.8fr;gap:5px;">
           <input class="u-input f-badge" value="${d.badge}" placeholder="Etiqueta" oninput="markDraftDirty()">
@@ -946,28 +1227,32 @@
         </div>`;
     } else if (type === 'points') {
       labelName = '📋 Pontos da Mensagem';
-      const d = data || { pos: 'pos-mr', title: 'Pontos da Mensagem', items: [{num:'1',text:'Primeiro ponto'},{num:'2',text:'Segundo ponto'},{num:'3',text:''}] };
+      const d = data || { pos: 'pos-mr', trans: 'trans-slide-r', title: 'Pontos da Mensagem', items: [{num:'1',text:'Primeiro ponto'},{num:'2',text:'Segundo ponto'},{num:'3',text:''}] };
       const rowsHtml = d.items.map(it => `
         <div class="pt-edit-row">
           <input class="u-input pt-num-input" value="${it.num}" oninput="markDraftDirty()">
           <input class="u-input pt-txt-input" value="${it.text}" placeholder="Texto do ponto..." oninput="markDraftDirty()">
-          <button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty();">✕</button>
+          <button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty(true);">✕</button>
         </div>`).join('');
       bodyHtml = `
-        <div style="display:flex;gap:5px;">
-          <select class="u-select f-pos" style="flex:1;" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
-          <input class="u-input f-title" style="flex:1.2;" value="${d.title}" placeholder="Título" oninput="markDraftDirty()">
+        ${moveBarHtml}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <select class="u-select f-pos" onchange="onBlockPosDropdownChange(this)">${posOptionsHtml(d.pos)}</select>
+          <select class="u-select f-trans" onchange="markDraftDirty(true)">${transOptionsHtml(d.trans || 'trans-slide-r')}</select>
         </div>
+        <input class="u-input f-title" value="${d.title}" placeholder="Título" oninput="markDraftDirty()">
         <div class="pts-editor-list">${rowsHtml}</div>
         <button class="btn-add-item" onclick="addPointToCard(this)">+ Adicionar Ponto</button>`;
     } else if (type === 'payment') {
       labelName = '💳 Ofertas & Dízimos';
-      const d = data || { pos: 'pos-br', title: 'Formas de Contribuição', mpesa: '84 000 0000', emola: '87 000 0000', bim: '', pix: '', holder: 'Titular: Nome da Conta', qrCustom: '' };
+      const d = data || { pos: 'pos-br', trans: 'trans-zoom', title: 'Formas de Contribuição', mpesa: '84 000 0000', emola: '87 000 0000', bim: '', pix: '', holder: 'Titular: Nome da Conta', qrCustom: '' };
       bodyHtml = `
-        <div style="display:flex;gap:5px;">
-          <select class="u-select f-pos" style="flex:1;" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
-          <input class="u-input f-title" style="flex:1.2;" value="${d.title}" placeholder="Título" oninput="markDraftDirty()">
+        ${moveBarHtml}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <select class="u-select f-pos" onchange="onBlockPosDropdownChange(this)">${posOptionsHtml(d.pos)}</select>
+          <select class="u-select f-trans" onchange="markDraftDirty(true)">${transOptionsHtml(d.trans || 'trans-zoom')}</select>
         </div>
+        <input class="u-input f-title" value="${d.title}" placeholder="Título" oninput="markDraftDirty()">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
           <input class="u-input f-mpesa" value="${d.mpesa}" placeholder="M-Pesa" oninput="markDraftDirty()">
           <input class="u-input f-emola" value="${d.emola}" placeholder="e-Mola" oninput="markDraftDirty()">
@@ -979,18 +1264,26 @@
         <label class="u-upload">📷 Subir QR Code Próprio<input type="file" accept="image/*" style="display:none;" onchange="uploadCardQR(event, this)"></label>`;
     } else if (type === 'highlight') {
       labelName = '🔴 Destaque (Ao Vivo)';
-      const d = data || { pos: 'pos-tl', tag: 'AO VIVO', text: 'Culto de Celebração' };
+      const d = data || { pos: 'pos-tl', trans: 'trans-slide-t', tag: 'AO VIVO', text: 'Culto de Celebração' };
       bodyHtml = `
-        <select class="u-select f-pos" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+        ${moveBarHtml}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <select class="u-select f-pos" onchange="onBlockPosDropdownChange(this)">${posOptionsHtml(d.pos)}</select>
+          <select class="u-select f-trans" onchange="markDraftDirty(true)">${transOptionsHtml(d.trans || 'trans-slide-t')}</select>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 2fr;gap:5px;">
           <input class="u-input f-tag" value="${d.tag}" placeholder="Tag" oninput="markDraftDirty()">
           <input class="u-input f-text" value="${d.text}" placeholder="Texto de destaque" oninput="markDraftDirty()">
         </div>`;
     } else if (type === 'theme') {
       labelName = '✨ Tarja de Tema / Série';
-      const d = data || { pos: 'pos-tr', side: 'SÉRIE', title: 'Tema do Culto', verse: 'Referência Bíblica' };
+      const d = data || { pos: 'pos-tr', trans: 'trans-fade', side: 'SÉRIE', title: 'Tema do Culto', verse: 'Referência Bíblica' };
       bodyHtml = `
-        <select class="u-select f-pos" onchange="markDraftDirty()">${posOptionsHtml(d.pos)}</select>
+        ${moveBarHtml}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <select class="u-select f-pos" onchange="onBlockPosDropdownChange(this)">${posOptionsHtml(d.pos)}</select>
+          <select class="u-select f-trans" onchange="markDraftDirty(true)">${transOptionsHtml(d.trans || 'trans-fade')}</select>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 2fr;gap:5px;">
           <input class="u-input f-side" value="${d.side}" placeholder="Etiqueta" oninput="markDraftDirty()">
           <input class="u-input f-title" value="${d.title}" placeholder="Tema" oninput="markDraftDirty()">
@@ -1001,15 +1294,19 @@
     card.innerHTML = `
       <div class="zion-card-head">
         <span class="zion-card-title"><span class="dot"></span> ${labelName}</span>
-        <div style="display:flex;gap:5px;align-items:center;">
-          <button class="sw-btn blk-sw ${isVis ? 'active' : ''}" onclick="toggleBlockCard(this)">${isVis ? 'ON' : 'OFF'}</button>
-          <button class="btn-del-item" title="Remover bloco" onclick="this.closest('.blk-card').remove();markDraftDirty();">✕</button>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <button class="btn-live-one blk-live-btn" onclick="toggleSingleLive('block', '${id}')" title="Exibir ou tirar só este bloco na Live">▶ EXIBIR</button>
+          <button class="sw-btn blk-sw ${isVis ? 'active' : ''}" onclick="toggleBlockCard(this)" title="Pré-visualização">${isVis ? 'ON' : 'OFF'}</button>
+          <button class="btn-del-item" title="Remover bloco" onclick="delete draftBlockCustomPos['${id}']; this.closest('.blk-card').remove(); markDraftDirty(true);">✕</button>
         </div>
       </div>
       ${bodyHtml}
     `;
     grid.appendChild(card);
-    if (isUserAction) markDraftDirty();
+    if (isUserAction) {
+      markDraftDirty(true);
+      updateLiveButtonIndicators();
+    }
   }
 
   function addPointToCard(btn) {
@@ -1017,9 +1314,9 @@
     const nextIdx = list.children.length + 1;
     const row = document.createElement('div');
     row.className = 'pt-edit-row';
-    row.innerHTML = `<input class="u-input pt-num-input" value="${nextIdx}" oninput="markDraftDirty()"><input class="u-input pt-txt-input" value="" placeholder="Texto do ponto..." oninput="markDraftDirty()"><button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty();">✕</button>`;
+    row.innerHTML = `<input class="u-input pt-num-input" value="${nextIdx}" oninput="markDraftDirty()"><input class="u-input pt-txt-input" value="" placeholder="Texto do ponto..." oninput="markDraftDirty()"><button class="btn-del-item" onclick="this.parentElement.remove();markDraftDirty(true);">✕</button>`;
     list.appendChild(row);
-    markDraftDirty();
+    markDraftDirty(true);
   }
 
   function toggleBlockCard(btn) {
@@ -1027,14 +1324,14 @@
     const act = btn.classList.toggle('active');
     btn.textContent = act ? 'ON' : 'OFF';
     card.classList.toggle('is-live', act);
-    markDraftDirty();
+    markDraftDirty(true);
   }
 
   function toggleDraftSwitch(btn, cardId = null) {
     const act = btn.classList.toggle('active');
     btn.textContent = act ? 'ON' : 'OFF';
     if (cardId) document.getElementById(cardId).classList.toggle('is-live', act);
-    markDraftDirty();
+    markDraftDirty(true);
   }
 
   function uploadLogoDraft(e) {
@@ -1043,7 +1340,7 @@
     r.onload = ev => {
       draftLogoDataUrl = ev.target.result;
       const sw = document.getElementById('sw-logo');
-      if (!sw.classList.contains('active')) toggleDraftSwitch(sw, 'card-logo'); else markDraftDirty();
+      if (!sw.classList.contains('active')) toggleDraftSwitch(sw, 'card-logo'); else markDraftDirty(true);
     };
     r.readAsDataURL(f);
   }
@@ -1051,7 +1348,7 @@
   function uploadCardQR(event, input) {
     const file = event.target.files[0]; if (!file) return;
     const r = new FileReader();
-    r.onload = e => { input.closest('.blk-card').querySelector('.f-qrcustom').value = e.target.result; markDraftDirty(); };
+    r.onload = e => { input.closest('.blk-card').querySelector('.f-qrcustom').value = e.target.result; markDraftDirty(true); };
     r.readAsDataURL(file);
   }
 
@@ -1061,7 +1358,7 @@
     if (tCard) { tCard.querySelector('.f-title').value = pr.ltT; tCard.querySelector('.f-badge').value = pr.ltB; tCard.querySelector('.f-sub').value = pr.ltS; }
     const hCard = document.querySelector('.blk-card[data-type="highlight"]');
     if (hCard) { hCard.querySelector('.f-tag').value = pr.hlT; hCard.querySelector('.f-text').value = pr.hlX; }
-    markDraftDirty();
+    markDraftDirty(true);
   }
 
   function toggleAllDraftBlocks(show) {
@@ -1070,13 +1367,21 @@
       const sw = c.querySelector('.blk-sw'); sw.classList.toggle('active', show); sw.textContent = show ? 'ON' : 'OFF';
     });
     const fsw = document.getElementById('sw-footer'); fsw.classList.toggle('active', show); fsw.textContent = show ? 'ON' : 'OFF';
-    markDraftDirty();
+    markDraftDirty(true);
   }
 
   function collectDraftState() {
     const blocks = Array.from(document.querySelectorAll('#blocks-editor-grid .blk-card')).map(c => {
       const type = c.dataset.type;
-      const base = { id: c.dataset.id, type, pos: c.querySelector('.f-pos').value, visible: c.querySelector('.blk-sw').classList.contains('active') };
+      const id = c.dataset.id;
+      const base = {
+        id,
+        type,
+        pos: c.querySelector('.f-pos').value,
+        customPos: draftBlockCustomPos[id] || null,
+        trans: c.querySelector('.f-trans').value,
+        visible: c.querySelector('.blk-sw').classList.contains('active')
+      };
       if (type === 'tarja') return { ...base, title: c.querySelector('.f-title').value, badge: c.querySelector('.f-badge').value, sub: c.querySelector('.f-sub').value };
       if (type === 'points') return { ...base, title: c.querySelector('.f-title').value, items: Array.from(c.querySelectorAll('.pt-edit-row')).map(r => ({ num: r.querySelector('.pt-num-input').value, text: r.querySelector('.pt-txt-input').value })) };
       if (type === 'payment') return { ...base, title: c.querySelector('.f-title').value, mpesa: c.querySelector('.f-mpesa').value, emola: c.querySelector('.f-emola').value, bim: c.querySelector('.f-bim').value, pix: c.querySelector('.f-pix').value, holder: c.querySelector('.f-holder').value, qrCustom: c.querySelector('.f-qrcustom').value };
@@ -1086,20 +1391,114 @@
     });
 
     return {
+      stageBg: document.getElementById('select-stage-bg').value,
       palette: document.getElementById('select-palette').value,
-      transition: document.getElementById('select-transition').value,
       font: document.getElementById('select-font').value,
       fontScale: document.getElementById('in-font-scale').value,
       footerMode: document.getElementById('in-ft-mode').value,
+      footerCustomPos: draftFooterCustomPos,
+      footerTrans: document.getElementById('trans-footer').value,
       footerVis: document.getElementById('sw-footer').classList.contains('active'),
       ftLabel: document.getElementById('in-ft-label').value,
       avisos: getAvisosFromEditor(),
       logoVis: document.getElementById('sw-logo').classList.contains('active'),
       logoPos: document.getElementById('pos-logo').value,
+      logoCustomPos: draftLogoCustomPos,
+      logoTrans: document.getElementById('trans-logo').value,
       logoSize: document.getElementById('in-logo-size').value,
       logoSrc: draftLogoDataUrl,
       blocks
     };
+  }
+
+  /* ================= EXIBIÇÃO INDIVIDUAL E GERAL NA LIVE ================= */
+  function broadcastLiveState(state) {
+    lastLiveState = state;
+    renderIntoCanvas('pgm-canvas', state);
+    localStorage.setItem('zion_midia_lower_web_state', JSON.stringify(state));
+    syncChannel.postMessage(state);
+    hostConns.forEach(c => { if (c.open) c.send(state); });
+    if (clientConn && clientConn.open) clientConn.send(state);
+    updateLiveButtonIndicators();
+  }
+
+  function updateLiveButtonIndicators() {
+    if (!lastLiveState) return;
+    const ftBtn = document.getElementById('live-btn-footer');
+    if (ftBtn) {
+      ftBtn.classList.toggle('on-air', !!lastLiveState.footerVis);
+      ftBtn.textContent = lastLiveState.footerVis ? '🔴 NO AR' : '▶ EXIBIR';
+    }
+    const lgBtn = document.getElementById('live-btn-logo');
+    if (lgBtn) {
+      const lgOn = !!(lastLiveState.logoVis && lastLiveState.logoSrc);
+      lgBtn.classList.toggle('on-air', lgOn);
+      lgBtn.textContent = lgOn ? '🔴 NO AR' : '▶ EXIBIR';
+    }
+    document.querySelectorAll('#blocks-editor-grid .blk-card').forEach(card => {
+      const id = card.dataset.id;
+      const btn = card.querySelector('.blk-live-btn');
+      if (!btn) return;
+      const liveBlk = (lastLiveState.blocks || []).find(b => b.id === id);
+      const isOn = !!(liveBlk && liveBlk.visible);
+      btn.classList.toggle('on-air', isOn);
+      btn.textContent = isOn ? '🔴 NO AR' : '▶ EXIBIR';
+    });
+  }
+
+  function toggleSingleLive(targetType, blockId = null) {
+    const draft = collectDraftState();
+    const live = lastLiveState ? JSON.parse(JSON.stringify(lastLiveState)) : { ...draft, footerVis: false, logoVis: false, blocks: draft.blocks.map(b => ({ ...b, visible: false })) };
+
+    live.stageBg = draft.stageBg;
+    live.palette = draft.palette;
+    live.font = draft.font;
+    live.fontScale = draft.fontScale;
+
+    if (targetType === 'footer') {
+      live.footerMode = draft.footerMode;
+      live.footerCustomPos = draft.footerCustomPos;
+      live.footerTrans = draft.footerTrans;
+      live.ftLabel = draft.ftLabel;
+      live.avisos = draft.avisos;
+      live.footerVis = !live.footerVis;
+    } else if (targetType === 'logo') {
+      live.logoPos = draft.logoPos;
+      live.logoCustomPos = draft.logoCustomPos;
+      live.logoTrans = draft.logoTrans;
+      live.logoSize = draft.logoSize;
+      live.logoSrc = draft.logoSrc;
+      live.logoVis = !live.logoVis;
+    } else if (targetType === 'block' && blockId) {
+      const draftBlk = draft.blocks.find(b => b.id === blockId);
+      if (!draftBlk) return;
+      if (!live.blocks) live.blocks = [];
+      const idx = live.blocks.findIndex(b => b.id === blockId);
+      if (idx >= 0) {
+        const wasOn = live.blocks[idx].visible;
+        live.blocks[idx] = { ...draftBlk, visible: !wasOn };
+      } else {
+        live.blocks.push({ ...draftBlk, visible: true });
+      }
+    }
+
+    broadcastLiveState(live);
+  }
+
+  function pushToLive() {
+    const state = collectDraftState();
+    renderIntoCanvas('pvw-canvas', state);
+    broadcastLiveState(state);
+    clearDraftDirty();
+  }
+
+  function clearAllLive() {
+    const draft = collectDraftState();
+    const live = lastLiveState ? JSON.parse(JSON.stringify(lastLiveState)) : draft;
+    live.footerVis = false;
+    live.logoVis = false;
+    live.blocks = (live.blocks || []).map(b => ({ ...b, visible: false }));
+    broadcastLiveState(live);
   }
 
   function drawQRCanvas(canvas, seedText) {
@@ -1118,15 +1517,42 @@
     }
   }
 
-  function renderIntoCanvas(canvasId, s, animateEnter) {
+  function buildBlockInnerHTML(b) {
+    if (b.type === 'tarja') {
+      return `<div class="lt-accent-bar"></div><div class="lt-content"><div class="lt-title">${b.title}</div><div class="lt-subtitle-wrap">${b.badge?`<span class="lt-badge">${b.badge}</span>`:''}<span class="lt-subtitle">${b.sub}</span></div></div>`;
+    } else if (b.type === 'points') {
+      const pts = b.items.filter(i => i.text.trim() !== '').map(i => `<div class="point-item"><span class="point-num">${i.num||'•'}</span><span>${i.text}</span></div>`).join('');
+      return `<div class="points-header"><span class="points-title">${b.title}</span><span class="points-badge">ESBOÇO</span></div><div class="points-list">${pts}</div>`;
+    } else if (b.type === 'payment') {
+      let rows = '';
+      if (b.mpesa) rows += `<div class="pay-row"><span class="pay-tag tag-mpesa">M-PESA</span><span>${b.mpesa}</span></div>`;
+      if (b.emola) rows += `<div class="pay-row"><span class="pay-tag tag-emola">E-MOLA</span><span>${b.emola}</span></div>`;
+      if (b.bim)   rows += `<div class="pay-row"><span class="pay-tag tag-bim">BIM</span><span>${b.bim}</span></div>`;
+      if (b.pix)   rows += `<div class="pay-row"><span class="pay-tag tag-pix">PIX</span><span>${b.pix}</span></div>`;
+      const qrHtml = b.qrCustom ? `<img src="${b.qrCustom}">` : `<canvas width="110" height="110"></canvas>`;
+      return `<div class="qr-img-box">${qrHtml}</div><div class="qr-info"><span class="qr-badge">DÍZIMOS & OFERTAS</span><div class="qr-title">${b.title}</div><div class="pay-list">${rows}</div>${b.holder?`<div class="pay-holder">${b.holder}</div>`:''}</div>`;
+    } else if (b.type === 'highlight') {
+      return `<div class="highlight-tag"><span class="live-dot"></span><span>${b.tag}</span></div><div class="highlight-text">${b.text}</div>`;
+    } else if (b.type === 'theme') {
+      return `<div class="theme-banner-side">${b.side}</div><div class="theme-banner-body"><div class="theme-banner-title">${b.title}</div><div class="theme-banner-verse">${b.verse}</div></div>`;
+    }
+    return '';
+  }
+
+  /* RENDERIZADOR PERSISTENTE */
+  function renderIntoCanvas(canvasId, s) {
     if (!s) return;
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
+    const isPvw = (canvasId === 'pvw-canvas');
+
+    const frameId = isPvw ? 'pvw-frame' : 'pgm-frame';
+    applyFrameBgClass(frameId, s.stageBg || 'bg-transparent');
+
     const p = PALETTES[s.palette] || PALETTES[0];
     const match = ALL_FONTS.find(f => f.css === s.font);
     if (match && match.gf) loadGoogleFont(match.gf);
 
-    canvas.className = `overlay-canvas ${s.transition || 'trans-slide-l'}`;
     canvas.style.setProperty('--bg-primary', p.bg1);
     canvas.style.setProperty('--bg-secondary', p.bg2);
     canvas.style.setProperty('--accent', p.acc);
@@ -1139,82 +1565,143 @@
     canvas.style.setProperty('--logo-size', s.logoSize + 'px');
     canvas.style.fontFamily = s.font;
 
-    const fxClass = animateEnter ? 'enter-fx' : '';
-    const joinedAvisos = (s.avisos || []).filter(a => a.trim() !== '').join('   •   ') || 'Transmissão ao vivo';
+    if (!canvas.querySelector('.blocks-container')) {
+      canvas.innerHTML = `
+        <div class="overlay-item isolated-logo hidden"><img src="" alt="Logo"></div>
+        <div class="blocks-container"></div>
+        <div class="footer-ticker hidden">
+          <div class="ticker-label">AVISOS</div>
+          <div class="ticker-track"><div class="ticker-text"></div></div>
+        </div>
+      `;
+    }
 
-    canvas.innerHTML = `
-      <div class="overlay-item isolated-logo ${s.logoPos || 'pos-tl'} ${s.logoVis && s.logoSrc ? fxClass : 'hidden'}">
-        <img src="${s.logoSrc || ''}" alt="Logo">
-      </div>
-      <div class="blocks-container"></div>
-      <div class="footer-ticker ${s.footerMode || 'mode-floating'} ${s.footerVis ? fxClass : 'hidden'}">
-        <div class="ticker-label">${s.ftLabel || 'AVISOS'}</div>
-        <div class="ticker-track"><div class="ticker-text">${joinedAvisos}</div></div>
-      </div>
-    `;
+    const logoEl = canvas.querySelector('.isolated-logo');
+    const logoImg = logoEl.querySelector('img');
+    if (logoImg.getAttribute('src') !== (s.logoSrc || '')) logoImg.src = s.logoSrc || '';
+    const logoTrans = s.logoTrans || 'trans-fade';
+    const logoShow = !!(s.logoVis && s.logoSrc);
+
+    if (s.logoCustomPos) {
+      logoEl.className = `overlay-item isolated-logo ${logoTrans} ${logoShow ? '' : 'hidden'}`;
+      logoEl.style.left = s.logoCustomPos.x + 'px';
+      logoEl.style.top = s.logoCustomPos.y + 'px';
+      logoEl.style.right = 'auto';
+      logoEl.style.bottom = 'auto';
+    } else {
+      logoEl.style.left = ''; logoEl.style.top = ''; logoEl.style.right = ''; logoEl.style.bottom = '';
+      logoEl.className = `overlay-item isolated-logo ${s.logoPos || 'pos-tl'} ${logoTrans} ${logoShow ? '' : 'hidden'}`;
+    }
+    if (isPvw) attachDragHandler(logoEl, 'logo');
+
+    const footerEl = canvas.querySelector('.footer-ticker');
+    const footerTrans = s.footerTrans || 'trans-slide-b';
+    const fMode = s.footerMode || 'mode-floating';
+    footerEl.className = `footer-ticker ${fMode} ${footerTrans} ${s.footerVis ? '' : 'hidden'}`;
+
+    if (s.footerCustomPos) {
+      footerEl.style.left = s.footerCustomPos.x + 'px';
+      footerEl.style.top = s.footerCustomPos.y + 'px';
+      footerEl.style.right = 'auto';
+      footerEl.style.bottom = 'auto';
+      footerEl.style.width = (fMode === 'mode-full') ? '1920px' : '1790px';
+    } else {
+      footerEl.style.left = ''; footerEl.style.top = ''; footerEl.style.right = ''; footerEl.style.bottom = ''; footerEl.style.width = '';
+    }
+    if (isPvw) attachDragHandler(footerEl, 'footer');
+
+    const labelEl = footerEl.querySelector('.ticker-label');
+    const newLabel = s.ftLabel || 'AVISOS';
+    if (labelEl.textContent !== newLabel) labelEl.textContent = newLabel;
+
+    const tickerTextEl = footerEl.querySelector('.ticker-text');
+    const joinedAvisos = (s.avisos || []).filter(a => a.trim() !== '').join('   •   ') || 'Transmissão ao vivo';
+    if (tickerTextEl.textContent !== joinedAvisos) tickerTextEl.textContent = joinedAvisos;
 
     const out = canvas.querySelector('.blocks-container');
-    const stack = {};
-    (s.blocks || []).forEach(b => {
-      const div = document.createElement('div');
-      div.className = `overlay-item ${b.pos} ${b.visible ? fxClass : 'hidden'}`;
-      if (b.visible) {
-        const cnt = stack[b.pos] || 0;
-        if (cnt > 0) {
-          if (b.pos.startsWith('pos-b')) div.style.bottom = (125 + cnt * 115) + 'px';
-          else if (b.pos.startsWith('pos-t')) div.style.top = (50 + cnt * 95) + 'px';
-        }
-        stack[b.pos] = cnt + 1;
-      }
+    const activeIds = new Set((s.blocks || []).map(b => b.id));
 
-      if (b.type === 'tarja') {
-        div.classList.add('lower-third');
-        div.innerHTML = `<div class="lt-accent-bar"></div><div class="lt-content"><div class="lt-title">${b.title}</div><div class="lt-subtitle-wrap">${b.badge?`<span class="lt-badge">${b.badge}</span>`:''}<span class="lt-subtitle">${b.sub}</span></div></div>`;
-      } else if (b.type === 'points') {
-        div.classList.add('points-card');
-        const pts = b.items.filter(i => i.text.trim() !== '').map(i => `<div class="point-item"><span class="point-num">${i.num||'•'}</span><span>${i.text}</span></div>`).join('');
-        div.innerHTML = `<div class="points-header"><span class="points-title">${b.title}</span><span class="points-badge">ESBOÇO</span></div><div class="points-list">${pts}</div>`;
-      } else if (b.type === 'payment') {
-        div.classList.add('qr-card');
-        let rows = '';
-        if (b.mpesa) rows += `<div class="pay-row"><span class="pay-tag tag-mpesa">M-PESA</span><span>${b.mpesa}</span></div>`;
-        if (b.emola) rows += `<div class="pay-row"><span class="pay-tag tag-emola">E-MOLA</span><span>${b.emola}</span></div>`;
-        if (b.bim)   rows += `<div class="pay-row"><span class="pay-tag tag-bim">BIM</span><span>${b.bim}</span></div>`;
-        if (b.pix)   rows += `<div class="pay-row"><span class="pay-tag tag-pix">PIX</span><span>${b.pix}</span></div>`;
-        const qrHtml = b.qrCustom ? `<img src="${b.qrCustom}">` : `<canvas width="110" height="110"></canvas>`;
-        div.innerHTML = `<div class="qr-img-box">${qrHtml}</div><div class="qr-info"><span class="qr-badge">DÍZIMOS & OFERTAS</span><div class="qr-title">${b.title}</div><div class="pay-list">${rows}</div>${b.holder?`<div class="pay-holder">${b.holder}</div>`:''}</div>`;
-        if (!b.qrCustom) setTimeout(() => { const cv = div.querySelector('canvas'); if (cv) drawQRCanvas(cv, (b.mpesa||'')+(b.pix||'ZION')); }, 0);
-      } else if (b.type === 'highlight') {
-        div.classList.add('highlight-box');
-        div.innerHTML = `<div class="highlight-tag"><span class="live-dot"></span><span>${b.tag}</span></div><div class="highlight-text">${b.text}</div>`;
-      } else if (b.type === 'theme') {
-        div.classList.add('theme-banner');
-        div.innerHTML = `<div class="theme-banner-side">${b.side}</div><div class="theme-banner-body"><div class="theme-banner-title">${b.title}</div><div class="theme-banner-verse">${b.verse}</div></div>`;
-      }
-      out.appendChild(div);
+    Array.from(out.children).forEach(child => {
+      if (!activeIds.has(child.dataset.id)) child.remove();
     });
-  }
 
-  function pushToLive() {
-    const state = collectDraftState();
-    lastLiveState = state;
-    renderIntoCanvas('pvw-canvas', state, false);
-    renderIntoCanvas('pgm-canvas', state, true);
-    localStorage.setItem('zion_midia_lower_web_state', JSON.stringify(state));
-    syncChannel.postMessage(state);
-    hostConns.forEach(c => { if (c.open) c.send(state); });
-    if (clientConn && clientConn.open) clientConn.send(state);
-    clearDraftDirty();
+    const stack = {};
+    const typeClassMap = { tarja: 'lower-third', points: 'points-card', payment: 'qr-card', highlight: 'highlight-box', theme: 'theme-banner' };
+
+    (s.blocks || []).forEach(b => {
+      const bTrans = b.trans || 'trans-slide-l';
+      const typeCls = typeClassMap[b.type] || '';
+      let div = out.querySelector(`[data-id="${b.id}"]`);
+      const isNew = !div;
+
+      if (isNew) {
+        div = document.createElement('div');
+        div.dataset.id = b.id;
+        div.className = `overlay-item ${typeCls} ${b.customPos ? '' : b.pos} ${bTrans} hidden`;
+        out.appendChild(div);
+      }
+
+      if (isPvw) attachDragHandler(div, 'block', b.id);
+
+      const contentHash = JSON.stringify({
+        type: b.type, title: b.title, badge: b.badge, sub: b.sub,
+        items: b.items, mpesa: b.mpesa, emola: b.emola, bim: b.bim,
+        pix: b.pix, holder: b.holder, qrCustom: b.qrCustom,
+        tag: b.tag, text: b.text, side: b.side, verse: b.verse
+      });
+
+      if (div.dataset.hash !== contentHash) {
+        div.dataset.hash = contentHash;
+        div.innerHTML = buildBlockInnerHTML(b);
+        if (b.type === 'payment' && !b.qrCustom) {
+          const cv = div.querySelector('canvas');
+          if (cv) drawQRCanvas(cv, (b.mpesa||'')+(b.pix||'ZION'));
+        }
+      }
+
+      if (b.customPos) {
+        div.style.left = b.customPos.x + 'px';
+        div.style.top = b.customPos.y + 'px';
+        div.style.right = 'auto';
+        div.style.bottom = 'auto';
+      } else {
+        div.style.left = '';
+        div.style.right = '';
+        div.style.bottom = '';
+        div.style.top = '';
+        if (b.visible) {
+          const cnt = stack[b.pos] || 0;
+          if (cnt > 0) {
+            if (b.pos.startsWith('pos-b')) div.style.bottom = (125 + cnt * 115) + 'px';
+            else if (b.pos.startsWith('pos-t')) div.style.top = (50 + cnt * 95) + 'px';
+          }
+          stack[b.pos] = cnt + 1;
+        }
+      }
+
+      const applyClasses = () => {
+        div.className = `overlay-item ${typeCls} ${b.customPos ? '' : b.pos} ${bTrans} ${b.visible ? '' : 'hidden'}`;
+      };
+
+      if (isNew && b.visible) {
+        requestAnimationFrame(() => requestAnimationFrame(applyClasses));
+      } else {
+        applyClasses();
+      }
+    });
   }
 
   function populateEditorFromState(s) {
     if (!s) return;
+    if (s.stageBg) document.getElementById('select-stage-bg').value = s.stageBg;
     document.getElementById('select-palette').value = s.palette;
-    if (s.transition) document.getElementById('select-transition').value = s.transition;
     document.getElementById('select-font').value = s.font;
     document.getElementById('in-font-scale').value = s.fontScale;
     document.getElementById('font-scale-val').textContent = s.fontScale;
     document.getElementById('in-ft-mode').value = s.footerMode;
+    draftFooterCustomPos = s.footerCustomPos || null;
+    updateMoveModeUI('footer');
+    document.getElementById('trans-footer').value = s.footerTrans || 'trans-slide-b';
     document.getElementById('in-ft-label').value = s.ftLabel || 'AVISOS';
 
     const avList = document.getElementById('avisos-editor-list');
@@ -1225,13 +1712,17 @@
     fsw.classList.toggle('active', s.footerVis); fsw.textContent = s.footerVis ? 'ON' : 'OFF';
 
     draftLogoDataUrl = s.logoSrc || '';
+    draftLogoCustomPos = s.logoCustomPos || null;
+    updateMoveModeUI('logo');
     const lsw = document.getElementById('sw-logo');
     lsw.classList.toggle('active', s.logoVis); lsw.textContent = s.logoVis ? 'ON' : 'OFF';
     document.getElementById('card-logo').classList.toggle('is-live', s.logoVis);
     document.getElementById('pos-logo').value = s.logoPos;
+    document.getElementById('trans-logo').value = s.logoTrans || 'trans-fade';
     document.getElementById('in-logo-size').value = s.logoSize;
     document.getElementById('logo-size-val').textContent = s.logoSize;
 
+    draftBlockCustomPos = {};
     document.getElementById('blocks-editor-grid').innerHTML = '';
     (s.blocks || []).forEach(b => addBlock(b.type, b, false));
   }
@@ -1243,6 +1734,22 @@
 
   window.addEventListener('keydown', e => {
     if (!document.getElementById('auth-screen').classList.contains('unlocked') && !document.body.classList.contains('obs-clean')) return;
+
+    // Desfazer (Ctrl+Z) e Refazer (Ctrl+Shift+Z ou Ctrl+Y)
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undoState();
+        return;
+      }
+      if ((k === 'z' && e.shiftKey) || k === 'y') {
+        e.preventDefault();
+        redoState();
+        return;
+      }
+    }
+
     if (e.key === 'F2' || (e.ctrlKey && e.key === 'Enter')) { e.preventDefault(); pushToLive(); }
     if (e.altKey && e.key === '1') { e.preventDefault(); setLayoutMode('both'); }
     if (e.altKey && e.key === '2') { e.preventDefault(); setLayoutMode('screen-only'); }
@@ -1266,6 +1773,8 @@
     PALETTES.forEach((p, i) => document.getElementById('select-palette').add(new Option(p.name, i)));
     PRESETS.forEach((pr, i) => document.getElementById('select-preset').add(new Option(pr.name, i)));
     POS_OPTIONS.forEach(o => document.getElementById('pos-logo').add(new Option(o.label, o.val)));
+    document.getElementById('trans-footer').innerHTML = transOptionsHtml('trans-slide-b');
+    document.getElementById('trans-logo').innerHTML = transOptionsHtml('trans-fade');
     populateFonts();
     initPeerSystem();
 
@@ -1274,9 +1783,11 @@
       try {
         const parsed = JSON.parse(saved);
         lastLiveState = parsed;
-        if (!isObs) { populateEditorFromState(parsed); renderIntoCanvas('pvw-canvas', parsed, false); }
-        renderIntoCanvas('pgm-canvas', parsed, false);
+        if (!isObs) { populateEditorFromState(parsed); renderIntoCanvas('pvw-canvas', parsed); }
+        renderIntoCanvas('pgm-canvas', parsed);
+        updateLiveButtonIndicators();
         clearDraftDirty();
+        pushHistorySnapshot();
         resizeStages();
         return;
       } catch(e) {}
@@ -1285,15 +1796,16 @@
     DEFAULT_AVISOS.forEach(a => addAvisoRow(a, false));
     INITIAL_BLOCKS.forEach(b => addBlock(b.type, b, false));
     pushToLive();
+    pushHistorySnapshot();
     resizeStages();
   };
 
   syncChannel.onmessage = e => {
-    if (window.location.hash.toLowerCase().startsWith('#obs')) renderIntoCanvas('pgm-canvas', e.data, true);
+    if (window.location.hash.toLowerCase().startsWith('#obs')) renderIntoCanvas('pgm-canvas', e.data);
   };
   window.addEventListener('storage', e => {
     if (e.key === 'zion_midia_lower_web_state' && e.newValue && window.location.hash.toLowerCase().startsWith('#obs')) {
-      renderIntoCanvas('pgm-canvas', JSON.parse(e.newValue), true);
+      renderIntoCanvas('pgm-canvas', JSON.parse(e.newValue));
     }
   });
 </script>
